@@ -1,0 +1,245 @@
+/* ============================================================
+   CodeSkill — base: tokens, reset, header, tiện ích dùng chung
+   Nguồn màu/typography: Figma CSE122 (node 4:4) + html-hop-nhat
+   ============================================================ */
+
+:root {
+  /* Nền & bề mặt */
+  --c-black: #000000;
+  --c-card: #0a130f;
+  --c-card-line: #1e3a2f;
+  --c-input: #03120d;
+  --c-input-line: #1c3026;
+  --c-tab: #0b231a;
+  --c-tab-line: #203a2d;
+  --c-tab-hover-line: #365314;
+
+  /* Accent */
+  --c-lime: #a5eb27;
+  --c-lime-strong: #39ff14;
+  --c-lime-ink: #102005;
+  --c-mint: #00f5d4;
+  --c-cta-from: #c3fa63;
+  --c-cta-to: #0cb888;
+  --c-cta-ink: #0d2308;
+
+  /* Chữ */
+  --c-text: #ffffff;
+  --c-muted: #94a69c;
+  --c-faint: #637b6e;
+
+  /* Trạng thái */
+  --c-danger: #fb7185;
+  --c-danger-bg: rgba(251, 113, 133, 0.08);
+  --c-success: #34d399;
+  --c-success-bg: rgba(52, 211, 153, 0.09);
+
+  /* Typography */
+  --font-body: "Inter", "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-brand: "Be Vietnam Pro", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+
+  --header-h: 68px;
+  --radius-card: 16px;
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--c-black);
+  color: var(--c-text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, p {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  background: var(--c-lime);
+  color: var(--c-lime-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--c-lime);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   Header
+   ============================================================ */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  background: rgba(0, 0, 0, 0.9);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--c-lime-strong);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.brand-mark {
+  width: 34px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #0a1410;
+  border: 1px solid #365314;
+}
+
+.brand-name {
+  font-family: var(--font-brand);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.1px;
+  color: var(--c-text);
+  white-space: nowrap;
+}
+
+.brand-sep {
+  color: var(--c-muted);
+  font-weight: 700;
+}
+
+/* Pill trạng thái khách — Figma: #00F5D4 @16% + viền 1px */
+.role-badge {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  height: 25px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--c-mint);
+  background: rgba(0, 245, 212, 0.16);
+  color: var(--c-mint);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.role-badge:hover {
+  background: rgba(0, 245, 212, 0.26);
+  box-shadow: 0 0 16px rgba(0, 245, 212, 0.22);
+}
+
+/* ============================================================
+   Toast (trạng thái phụ — không thay đổi bố cục)
+   ============================================================ */
+.toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(360px, calc(100vw - 32px));
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--c-success);
+  background: #04130c;
+  color: #d8ffe9;
+  font-size: 13.5px;
+  line-height: 1.45;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+  animation: toast-in 0.28s var(--ease) both;
+}
+
+.toast.is-error {
+  border-color: var(--c-danger);
+  color: #ffe1e6;
+}
+
+.toast.is-leaving {
+  animation: toast-out 0.22s ease both;
+}
+
+.toast-dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c-success);
+  box-shadow: 0 0 10px var(--c-success);
+}
+
+.toast.is-error .toast-dot {
+  background: var(--c-danger);
+  box-shadow: 0 0 10px var(--c-danger);
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes toast-out {
+  to { opacity: 0; transform: translateY(10px); }
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
