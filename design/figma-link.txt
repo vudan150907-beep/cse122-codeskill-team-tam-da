@@ -1,0 +1,12 @@
+# Nguồn thiết kế — Trang đăng nhập CodeSkill (CSE122)
+
+- File Figma: https://www.figma.com/design/SlXDrTnFWdAPfqmMw5f6Ys/cse122-CodeSkill-teamTamDa
+- Node trang đăng nhập: 4:4 (frame "Login — Desktop 1440×900")
+- Ngày truy xuất: 2026-12-03
+- Cách dùng: mở link, chọn node 4:4 để đối chiếu giao diện.
+
+Ghi chú:
+- Thiết kế Figma chỉ được đọc để tham chiếu, không chỉnh sửa.
+- Trang 05 (node 7:3) cung cấp bộ trạng thái: loading, rỗng, thành công, lỗi,
+  đang chờ, bị từ chối, hoàn thành, vô hiệu hóa — dùng để tham chiếu style
+  toast/alert/spinner cho form đăng nhập.
