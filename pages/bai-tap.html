@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ngân hàng Bài tập · CODESKILL · CSE122</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/quiz-baitap.css" />
+</head>
+<body class="cs-app">
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Navbar -->
+  <header class="cs-navbar">
+    <div class="cs-navbar-inner">
+      <a class="cs-brand" href="guest-home.html">
+        <span class="cs-brand-icon">&lt;/&gt;</span>
+        <span>CODESKILL · CSE122</span>
+      </a>
+
+      <nav class="cs-nav-links" aria-label="Điều hướng chính">
+        <a class="cs-nav-link" href="guest-home.html">Tổng quan</a>
+        <a class="cs-nav-link" href="student-roadmap.html">Lộ trình</a>
+        <a class="cs-nav-link" href="quiz.html">Quiz</a>
+        <a class="cs-nav-link active" href="bai-tap.html">Bài tập</a>
+      </nav>
+
+      <div class="cs-user-area">
+        <button type="button" class="cs-user-pill" id="btn-open-account" title="Đổi tài khoản để thử trạng thái nộp bài riêng">
+          <span class="cs-avatar" id="nav-user-avatar">PD</span>
+          <span class="cs-user-meta">
+            <span class="cs-user-name" id="nav-user-name">Phạm Thị Dung</span>
+            <span class="cs-user-role" id="nav-user-role">SINH VIÊN</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="cs-container">
+    <!-- ==================== VIEW 1: PROBLEM BANK ==================== -->
+    <section id="view-list">
+      <div class="cs-hero">
+        <div>
+          <div class="cs-eyebrow">05 · NGÂN HÀNG BÀI TẬP</div>
+          <h1 class="cs-title">Thử thách <span class="accent">Lập trình</span></h1>
+          <p class="cs-subtitle">
+            8 bài tập thực chiến có bộ test mẫu, chấm test trực tiếp trên trình duyệt, gợi ý từng bước, lời giải tham khảo và trạng thái nộp bài lưu riêng cho <strong id="bt-account-label" style="color:var(--cs-neon);">Phạm Thị Dung (SINH VIÊN)</strong>.
+          </p>
+        </div>
+
+        <div class="cs-stats-strip">
+          <div class="cs-stat-box">
+            <div class="cs-stat-label">Đã đạt</div>
+            <div class="cs-stat-val" id="stat-solved">0/8</div>
+          </div>
+          <div class="cs-stat-box">
+            <div class="cs-stat-label">XP Bài tập</div>
+            <div class="cs-stat-val" id="stat-xp">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bt-progress-wrap">
+        <div class="bt-progress-meta">
+          <span id="bt-progress-text">Tiến độ tài khoản: 0 / 8 bài (0%)</span>
+          <span>Click avatar góc phải để đổi tài khoản test</span>
+        </div>
+        <div class="quiz-progress-track">
+          <div class="quiz-progress-fill" id="bt-progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="cs-toolbar">
+        <div class="cs-filter-group" aria-label="Lọc độ khó">
+          <button type="button" class="cs-pill-btn active" data-diff="Tất cả">Tất cả độ khó</button>
+          <button type="button" class="cs-pill-btn" data-diff="Dễ">Dễ</button>
+          <button type="button" class="cs-pill-btn" data-diff="Trung bình">Trung bình</button>
+          <button type="button" class="cs-pill-btn" data-diff="Khó">Khó</button>
+        </div>
+
+        <input type="search" class="cs-input" id="bt-search" placeholder="Tìm bài tập, chủ đề..." />
+      </div>
+
+      <div class="cs-filter-group" style="margin-bottom:20px;" aria-label="Lọc chủ đề">
+        <button type="button" class="cs-pill-btn active" data-topic="Tất cả">Mọi chủ đề</button>
+        <button type="button" class="cs-pill-btn" data-topic="Mảng">Mảng</button>
+        <button type="button" class="cs-pill-btn" data-topic="Chuỗi">Chuỗi</button>
+        <button type="button" class="cs-pill-btn" data-topic="Số học">Số học</button>
+        <button type="button" class="cs-pill-btn" data-topic="Thuật toán">Thuật toán</button>
+        <button type="button" class="cs-pill-btn" data-topic="Logic">Logic</button>
+      </div>
+
+      <div class="bt-grid" id="bt-grid"></div>
+    </section>
+
+    <!-- ==================== VIEW 2: SPLIT WORKSPACE ==================== -->
+    <section id="view-workspace" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+        <button type="button" class="cs-btn cs-btn-sm cs-btn-ghost" id="btn-back-list">← Quay lại danh sách 8 bài</button>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="cs-chip cs-chip-easy" id="ws-diff">Dễ</span>
+          <span class="cs-chip" id="ws-xp">+100 XP</span>
+          <span class="cs-status cs-status-todo" id="ws-status">CHƯA LÀM</span>
+        </div>
+      </div>
+
+      <div class="bt-workspace">
+        <!-- Left: Problem / Hints / Solution -->
+        <div class="cs-card">
+          <div class="bt-num" id="ws-code">01 · Mảng</div>
+          <h2 style="margin:0 0 14px;font-size:24px;" id="ws-title">Tên bài tập</h2>
+
+          <div class="bt-panel-tabs">
+            <button type="button" class="bt-tab-btn active" data-ws-tab="desc">Đề bài &amp; Test mẫu</button>
+            <button type="button" class="bt-tab-btn" data-ws-tab="hints">Gợi ý</button>
+            <button type="button" class="bt-tab-btn" data-ws-tab="solution">Lời giải tham khảo</button>
+          </div>
+
+          <div id="ws-tab-content"></div>
+        </div>
+
+        <!-- Right: Code Editor & Judge -->
+        <div class="cs-card">
+          <div class="bt-editor-header">
+            <div class="cs-filter-group">
+              <button type="button" class="cs-pill-btn active" id="btn-lang-js">JavaScript (Live Judge)</button>
+              <button type="button" class="cs-pill-btn" id="btn-lang-py">Python (Tham khảo)</button>
+            </div>
+            <button type="button" class="cs-btn cs-btn-sm cs-btn-ghost" id="btn-reset-code">Khôi phục mẫu</button>
+          </div>
+
+          <div style="font-size:12px;color:var(--cs-text-dim);margin-bottom:8px;font-family:var(--cs-mono);" id="ws-lang-note">
+            JavaScript chạy &amp; chấm trực tiếp trên trình duyệt
+          </div>
+
+          <div class="bt-editor-shell">
+            <div class="bt-gutter" id="bt-gutter">1</div>
+            <textarea id="bt-code-input" class="bt-textarea" spellcheck="false" autocomplete="off" aria-label="Trình soạn thảo code"></textarea>
+          </div>
+
+          <div class="bt-editor-actions">
+            <button type="button" class="cs-btn" id="btn-run-sample">▶ Chạy test mẫu</button>
+            <button type="button" class="cs-btn cs-btn-primary" id="btn-submit">✓ Nộp bài &amp; Chấm điểm</button>
+          </div>
+
+          <div class="bt-results" id="bt-results"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Account Switch Modal (để demo trạng thái nộp bài theo từng tài khoản) -->
+  <div class="bt-modal-backdrop hidden" id="account-modal">
+    <div class="cs-card bt-modal">
+      <div class="cs-eyebrow">DEMO ĐA TÀI KHOẢN</div>
+      <h3 style="margin:0 0 8px;">Đổi tài khoản làm bài</h3>
+      <p style="margin:0 0 16px;font-size:13.5px;color:var(--cs-text-muted);">
+        Mỗi tài khoản sẽ có trạng thái nộp bài và code nháp tách biệt hoàn toàn trong <code>localStorage</code>.
+      </p>
+      <div style="display:grid;gap:8px;margin-bottom:16px;">
+        <button type="button" class="cs-btn" style="justify-content:flex-start;" data-demo-user="Phạm Thị Dung|SINH VIÊN|PD">
+          <span class="cs-avatar">PD</span> Phạm Thị Dung · SINH VIÊN
+        </button>
+        <button type="button" class="cs-btn" style="justify-content:flex-start;" data-demo-user="Nguyễn Minh Quân|SINH VIÊN|MQ">
+          <span class="cs-avatar">MQ</span> Nguyễn Minh Quân · SINH VIÊN
+        </button>
+        <button type="button" class="cs-btn" style="justify-content:flex-start;" data-demo-user="Trần Thu Hà|GIẢNG VIÊN|TH">
+          <span class="cs-avatar">TH</span> Trần Thu Hà · GIẢNG VIÊN
+        </button>
+      </div>
+      <button type="button" class="cs-btn cs-btn-ghost" id="btn-close-account" style="width:100%;">Đóng</button>
+    </div>
+  </div>
+
+  <script src="../js/baitap-data.js"></script>
+  <script src="../js/baitap.js"></script>
+</body>
+</html>
