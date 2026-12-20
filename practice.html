@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CodeSkill — Luyện code C++</title>
+  <meta name="description" content="Luyện code CodeSkill — trình soạn thảo C++ phong cách VS Code (Monaco Editor), biên dịch và chạy thật qua máy chủ g++ hoặc API Judge0 công khai, bảng Input (stdin) riêng, Output dạng terminal, Problems từ lỗi biên dịch thật và tra cứu nhanh ngay trên trang." />
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A1410'/%3E%3Crect x='1' y='1' width='62' height='62' rx='13' fill='none' stroke='%23365314' stroke-width='2'/%3E%3Ctext x='32' y='43' font-family='Consolas,monospace' font-size='22' font-weight='bold' text-anchor='middle' fill='%23A3E635'%3E%26lt;/%26gt;%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;700;800&family=Inter:wght@400;700;800&family=JetBrains+Mono:wght@400;700&display=swap" />
+  <link rel="stylesheet" href="assets/css/base.css" />
+  <link rel="stylesheet" href="assets/css/home.css" />
+  <link rel="stylesheet" href="assets/css/quick-ref.css" />
+  <link rel="stylesheet" href="assets/vendor/codemirror5/codemirror.min.css" />
+  <link rel="stylesheet" href="assets/vendor/codemirror5/addon/fold/foldgutter.min.css" />
+  <link rel="stylesheet" href="assets/vendor/codemirror5/addon/dialog/dialog.min.css" />
+  <link rel="stylesheet" href="assets/css/practice.css" />
+  <style>html:not(.auth-ready) body { visibility: hidden; }</style>
+  <noscript><style>html body { visibility: visible; }</style></noscript>
+
+  <script src="assets/js/validation.js"></script>
+  <script src="assets/js/auth-service.js"></script>
+  <script>
+    (function () {
+      var ok = false;
+      try {
+        var session = window.AuthService && AuthService.getSession();
+        ok = !!(session && session.user && session.user.role);
+      } catch (err) {
+        ok = false;
+      }
+      if (ok) {
+        document.documentElement.classList.add('auth-ready');
+      } else {
+        window.location.replace('login.html');
+      }
+    })();
+  </script>
+</head>
+<body class="home-body practice-body">
+
+  <div id="matrix" aria-hidden="true"></div>
+  <div class="mx-veil" aria-hidden="true"></div>
+
+  <header class="home-head" id="homeHead">
+    <div class="wrap home-head-inner">
+      <a class="brand" href="home.html" aria-label="CodeSkill — trang chủ">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="14" viewBox="0 0 11 8" fill="#A3E635" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2 0h1v1H2V0zm6 0h1v1H8V0zM3 1h1v1H3V1zm4 0h1v1H7V1zM2 2h7v1H2V2zM1 3h2v1H1V3zm3 0h3v1H4V3zm4 0h2v1H8V3zM0 4h11v1H0V4zM0 5h1v2H0V5zm2 0h7v1H2V5zm8 0h1v2h-1V5zM2 6h1v1H2V6zm6 0h1v1H8V6zM3 7h2v1H3V7zm3 0h2v1H6V7z" />
+          </svg>
+        </span>
+        <span class="brand-name">CODESKILL <span class="brand-sep">·</span> CSE122</span>
+      </a>
+
+      <nav class="hnav" id="homeNav" aria-label="Điều hướng CodeSkill">
+        <a href="theory.html">Lộ trình</a>
+        <a href="#tra-cuu-nhanh" id="navQuickRef">Tra cứu nhanh</a>
+        <a href="practice.html" class="is-active" aria-current="page">Luyện code</a>
+        <a href="quiz.html">Quiz</a>
+        <a href="bai-tap.html">Bài tập</a>
+      </nav>
+
+      <div class="home-actions">
+        <div class="user-chip" id="userChip" title="Phiên đăng nhập">
+          <span class="user-avatar" id="userInitials" aria-hidden="true">?</span>
+          <span class="user-meta">
+            <b id="userName">Đang tải…</b>
+            <span id="userRole">—</span>
+          </span>
+        </div>
+        <button class="btn-logout" id="logoutBtn" type="button" title="Đăng xuất khỏi phiên hiện tại">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <path d="m16 17 5-5-5-5" />
+            <path d="M21 12H9" />
+          </svg>
+          <span>Đăng xuất</span>
+        </button>
+        <button class="icon-btn nav-burger" id="navBurger" type="button" aria-label="Mở menu" aria-expanded="false" aria-controls="homeNav">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="pc-main" id="pcMain">
+    <div class="pc-app" id="pcApp">
+
+      <!-- ===== TRA CỨU NHANH (bên trái, mở tại chỗ) ===== -->
+      <aside class="pc-qref" id="pcQref" aria-label="Tra cứu nhanh C++" aria-hidden="true">
+        <div class="pc-qref-head">
+          <div class="pc-qref-title">
+            <span class="pc-qref-eyebrow">TRA CỨU NHANH</span>
+            <strong>C++ cơ bản</strong>
+          </div>
+          <button class="pc-icon-btn" id="pqClose" type="button" aria-label="Đóng tra cứu nhanh" title="Đóng (Esc)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+          </button>
+        </div>
+
+        <div class="pc-qref-tools">
+          <div class="qr-search">
+            <span class="qr-search-ico" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path></svg>
+            </span>
+            <input id="pqSearch" type="search" placeholder="Tìm: for, cout, mảng, chuỗi…" aria-label="Tìm kiếm kiến thức C++" autocomplete="off" spellcheck="false" />
+            <button class="qr-search-clear" id="pqSearchClear" type="button" aria-label="Xóa từ khóa tìm kiếm" hidden>×</button>
+          </div>
+          <div class="pq-cats" id="pqCats" role="group" aria-label="Lọc theo nhóm kiến thức"></div>
+        </div>
+
+        <div class="pq-scroll" id="pqScroll">
+          <div class="pq-list" id="pqList"></div>
+          <div class="pq-empty" id="pqEmpty" hidden>
+            <strong>Không tìm thấy kiến thức phù hợp</strong>
+            <p>Thử từ khóa khác hoặc bỏ bộ lọc nhóm.</p>
+            <button type="button" class="qr-reset" id="pqReset">Xóa bộ lọc</button>
+          </div>
+
+          <article class="pq-detail" id="pqDetail" hidden aria-live="polite">
+            <button type="button" class="pq-back" id="pqBack">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="m11 18-6-6 6-6"></path></svg>
+              Danh sách
+            </button>
+            <span class="pq-detail-tag" id="pqTag"></span>
+            <h2 id="pqTitle"></h2>
+            <p class="pq-detail-desc" id="pqDesc"></p>
+            <div class="qr-code pq-code">
+              <div class="qr-code-bar">
+                <span class="qr-code-lang">C++</span>
+                <button class="qr-copy" id="pqCopy" type="button">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg>
+                  <span id="pqCopyLabel">Sao chép</span>
+                </button>
+              </div>
+              <pre><code id="pqCode"></code></pre>
+            </div>
+            <p class="pq-explain"><strong>Giải thích:</strong> <span id="pqExplain"></span></p>
+            <p class="pq-note">Sao chép không làm thay đổi code đang viết trong trình soạn thảo.</p>
+          </article>
+        </div>
+
+        <div class="pc-qref-foot">
+          <span id="pqCount" role="status" aria-live="polite">18 ví dụ</span>
+          <span>dữ liệu chung với trang chủ</span>
+        </div>
+      </aside>
+
+      <!-- ===== KHU VỰC LÀM VIỆC ===== -->
+      <section class="pc-work" aria-label="Khu vực luyện code C++">
+        <div class="pc-toolbar" id="pcToolbar">
+          <div class="pc-env">
+            <span class="pc-env-badge">
+              <span class="pc-env-dot is-pending" id="pcEnvDot" aria-hidden="true"></span>
+              C++ Playground
+            </span>
+            <span class="pc-env-sub" id="pcCompiler">g++ · đang kiểm tra máy chủ…</span>
+          </div>
+          <div class="pc-actions">
+            <button class="pc-btn pc-btn-ghost pc-qref-btn" id="pcQuickRefToggle" type="button" aria-expanded="false" aria-controls="pcQref" title="Mở / đóng Tra cứu nhanh">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path><path d="M8 11h6M11 8v6"></path></svg>
+              <span>Tra cứu nhanh</span>
+            </button>
+
+            <span class="pc-action-sep pc-secondary" aria-hidden="true"></span>
+            <button class="pc-btn pc-btn-ghost pc-icon-only pc-secondary" id="pcSaveBtn" type="button" title="Lưu code và Input (Ctrl+S)" aria-label="Lưu code và Input (Ctrl+S)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"></path><path d="M8 3v6h8V3"></path><rect x="8" y="13" width="8" height="6" rx="1"></rect></svg>
+            </button>
+            <button class="pc-btn pc-btn-ghost pc-icon-only pc-secondary pc-copy-top" id="pcCopyTop" type="button" title="Sao chép toàn bộ code" aria-label="Sao chép toàn bộ code">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg>
+            </button>
+            <button class="pc-btn pc-btn-ghost pc-icon-only pc-secondary" id="pcDownloadBtn" type="button" title="Tải xuống main.cpp" aria-label="Tải xuống main.cpp">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M4 21h16"></path></svg>
+            </button>
+            <button class="pc-btn pc-btn-ghost pc-icon-only pc-secondary" id="pcUndoBtn" type="button" title="Hoàn tác (Ctrl+Z)" aria-label="Hoàn tác">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10a6 6 0 0 1 0 12h-3"></path></svg>
+            </button>
+            <button class="pc-btn pc-btn-ghost pc-icon-only pc-secondary" id="pcRedoBtn" type="button" title="Làm lại (Ctrl+Y)" aria-label="Làm lại">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"></path><path d="M20 9H10a6 6 0 0 0 0 12h3"></path></svg>
+            </button>
+            <button class="pc-btn pc-btn-ghost pc-icon-only pc-secondary" id="pcFindBtn" type="button" title="Tìm trong code (Ctrl+F)" aria-label="Tìm trong code">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path></svg>
+            </button>
+
+            <span class="pc-action-sep pc-secondary" aria-hidden="true"></span>
+            <button class="pc-btn pc-btn-ghost pc-icon-only pc-secondary" id="pcRestartBtn" type="button" title="Chạy lại từ đầu — bỏ qua kết quả lưu (Ctrl+Shift+Enter)" aria-label="Chạy lại từ đầu">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
+            </button>
+            <button class="pc-btn pc-btn-stop" id="pcStopBtn" type="button" title="Dừng chương trình đang chạy" hidden>
+              <span class="pc-stop-ico" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1.6"></rect></svg>
+              </span>
+              <span>Dừng</span>
+            </button>
+            <button class="pc-btn pc-btn-run" id="pcRun" type="button" title="Biên dịch và chạy (F5 hoặc Ctrl+Enter)">
+              <span class="pc-run-ico" aria-hidden="true">
+                <svg class="pc-run-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg>
+                <span class="pc-run-spin" aria-hidden="true"></span>
+              </span>
+              <span class="pc-run-label" id="pcRunLabel">Chạy code</span>
+              <kbd class="pc-kbd">F5</kbd>
+            </button>
+            <div class="pc-menu-wrap">
+              <button class="pc-btn pc-btn-ghost pc-icon-only" id="pcToolsBtn" type="button" aria-expanded="false" aria-controls="pcToolsMenu" title="Cài đặt &amp; công cụ" aria-label="Mở cài đặt và công cụ">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M19 6h1M4 12h1M11 12h9M4 18h6M16 18h4"></path><circle cx="16" cy="6" r="2.2"></circle><circle cx="8" cy="12" r="2.2"></circle><circle cx="13" cy="18" r="2.2"></circle></svg>
+              </button>
+              <div class="pc-tools-menu" id="pcToolsMenu" role="menu" hidden>
+                <span class="pc-menu-label">Tệp &amp; code</span>
+                <button type="button" role="menuitem" data-cmd="save">Lưu code &amp; Input <kbd>Ctrl S</kbd></button>
+                <button type="button" role="menuitem" data-cmd="download">Tải xuống main.cpp</button>
+                <button type="button" role="menuitem" data-cmd="copy">Sao chép toàn bộ code</button>
+                <button type="button" role="menuitem" data-cmd="reset">Khôi phục code mẫu…</button>
+                <span class="pc-menu-label">Soạn thảo</span>
+                <button type="button" role="menuitem" data-cmd="undo">Hoàn tác <kbd>Ctrl Z</kbd></button>
+                <button type="button" role="menuitem" data-cmd="redo">Làm lại <kbd>Ctrl Y</kbd></button>
+                <button type="button" role="menuitem" data-cmd="find">Tìm trong code <kbd>Ctrl F</kbd></button>
+                <button type="button" role="menuitem" data-cmd="replace">Tìm &amp; thay thế <kbd>Ctrl H</kbd></button>
+                <span class="pc-menu-label">Hiển thị</span>
+                <button type="button" role="menuitem" data-cmd="font-dec">Giảm cỡ chữ</button>
+                <button type="button" role="menuitem" data-cmd="font-inc">Tăng cỡ chữ</button>
+                <button type="button" role="menuitem" data-cmd="linenumbers">Ẩn / hiện số dòng</button>
+                <button type="button" role="menuitem" data-cmd="minimap" id="pcCmdMinimap">Bật / tắt minimap</button>
+                <button type="button" role="menuitem" data-cmd="wordwrap">Bật / tắt ngắt dòng</button>
+                <button type="button" role="menuitem" data-cmd="theme">Đổi nền vùng code</button>
+                <button type="button" role="menuitem" data-cmd="fullscreen">Toàn màn hình</button>
+                <span class="pc-menu-label">Bảng kết quả</span>
+                <button type="button" role="menuitem" data-cmd="clear-output">Xóa Output</button>
+                <button type="button" role="menuitem" data-cmd="clear-input">Xóa Input</button>
+              </div>
+            </div>
+            <button class="pc-btn pc-btn-ghost pc-icon-only pc-secondary" id="pcFullscreenBtn" type="button" title="Toàn màn hình" aria-label="Bật / tắt toàn màn hình">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"></path></svg>
+            </button>
+            <button class="pc-btn pc-btn-ghost pc-icon-only pc-toolbar-more" id="pcToolbarMore" type="button" aria-expanded="false" title="Mở rộng / thu gọn thanh công cụ" aria-label="Mở rộng thanh công cụ">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="pc-grid" id="pcGrid">
+          <section class="pc-pane pc-pane-editor" id="pcEditorPane" aria-label="Bảng soạn thảo code">
+            <header class="pc-pane-head">
+              <span class="pc-pane-title">
+                <b>EXPLORER</b>
+                <span class="pc-file">main.cpp</span>
+                <span class="pc-title-hint">C++ · gõ để xem gợi ý từ khóa</span>
+              </span>
+              <span class="pc-pane-meta">
+                <span class="pc-edit-badge" id="pcEditBadge" title="Trạng thái lưu tự động">Tự động lưu</span>
+              </span>
+            </header>
+            <div class="pc-editor-host" id="pcEditorHost">
+              <textarea id="pcCode" aria-label="Trình soạn thảo code C++"></textarea>
+            </div>
+            <footer class="pc-editor-foot" aria-label="Thanh trạng thái trình soạn thảo">
+              <span class="pc-sb-item pc-sb-lang" id="pcSbLang">C++17</span>
+              <span class="pc-sb-item" id="pcCursor">Dòng 1, Cột 1</span>
+              <span class="pc-sb-item pc-sb-sel" id="pcSelInfo">Không có vùng chọn</span>
+              <span class="pc-sb-item" id="pcSbLines">0 dòng</span>
+              <span class="pc-sb-item pc-sb-save" id="pcSaveState">Chưa lưu</span>
+              <span class="pc-sb-item" id="pcSbIndent">Khoảng trắng: 4</span>
+              <span class="pc-sb-item pc-sb-encoding" id="pcSbEncoding">UTF-8</span>
+              <span class="pc-sb-item pc-sb-engine" id="pcEditorEngine" title="Trình soạn thảo đang dùng">Đang tải…</span>
+              <span class="pc-sb-item pc-sb-hint" id="pcFootHint">F5 chạy · Ctrl+S lưu</span>
+            </footer>
+          </section>
+
+          <div class="pc-splitter" id="pcSplitter" role="separator" aria-orientation="vertical" aria-label="Điều chỉnh độ rộng trình soạn thảo và bảng kết quả" aria-valuemin="32" aria-valuemax="78" aria-valuenow="56" tabindex="0" title="Kéo để đổi tỷ lệ · nhấp đúp để đặt lại">
+            <span class="pc-splitter-grip" aria-hidden="true"></span>
+          </div>
+
+          <div class="pc-side" id="pcSide">
+            <section class="pc-pane pc-pane-input" id="pcInputPane" aria-label="Dữ liệu nhập cho chương trình (stdin)">
+              <header class="pc-pane-head">
+                <span class="pc-pane-title">
+                  <b>INPUT</b>
+                  <span class="pc-file">stdin</span>
+                  <span class="pc-title-hint">Dữ liệu gửi cho chương trình trước khi chạy</span>
+                </span>
+                <span class="pc-pane-meta">
+                  <span id="pcInputMeta">0 dòng · 0 ký tự</span>
+                  <button type="button" class="pc-mini" id="pcClearInput" title="Xóa toàn bộ dữ liệu Input">Xóa Input</button>
+                </span>
+              </header>
+              <textarea id="pcStdin" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Nhập dữ liệu chương trình đọc từ cin / getline…&#10;Ví dụ:&#10;5 10" aria-label="Dữ liệu nhập (stdin) cho chương trình"></textarea>
+              <p class="pc-input-hint">Gửi nguyên văn trước khi chạy — giữ khoảng trắng, dòng trống và xuống dòng như khi gõ trong terminal. Đọc bằng <code>cin</code>, <code>cin &gt;&gt;</code>, <code>getline</code>; mỗi lần chạy cấp lại dữ liệu từ đầu.</p>
+            </section>
+
+            <section class="pc-pane pc-pane-output" id="pcOutputPane" aria-label="Kết quả chương trình">
+              <header class="pc-pane-head pc-output-head">
+                <span class="pc-pane-title pc-tabs" role="tablist" aria-label="Các tab kết quả">
+                  <button type="button" class="pc-tab is-active" id="pcTabOutput" role="tab" aria-selected="true" aria-controls="pcConsole">Output</button>
+                  <button type="button" class="pc-tab" id="pcTabProblems" role="tab" aria-selected="false" aria-controls="pcProblemsView" tabindex="-1">Problems <span class="pc-tab-count" id="pcProblemsCount" hidden>0</span></button>
+                  <span class="pc-status-chip" id="pcStatusChip" data-status="idle" role="status" aria-live="polite">Sẵn sàng</span>
+                </span>
+                <span class="pc-pane-meta">
+                  <button type="button" class="pc-mini" id="pcCopyOutput" title="Sao chép kết quả đang hiển thị">Sao chép</button>
+                  <button type="button" class="pc-mini" id="pcClearOutput" title="Xóa kết quả, giữ nguyên Input">Xóa</button>
+                </span>
+              </header>
+              <div class="pc-run-note" id="pcRunNote" hidden></div>
+              <div class="pc-pane-body">
+                <div class="pc-console" id="pcConsole" role="tabpanel" aria-labelledby="pcTabOutput" tabindex="0">
+                  <div class="pc-console-empty" id="pcConsoleEmpty">
+                    <span class="pc-console-ico" aria-hidden="true">
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m7 8-4 4 4 4"></path><path d="m17 8 4 4-4 4"></path><path d="m14 4-4 16"></path></svg>
+                    </span>
+                    <strong>Chưa chạy chương trình</strong>
+                    <p>Viết code ở bảng bên trái, nhập dữ liệu cho <code>cin</code> ở ô <b>INPUT</b> nếu cần, rồi nhấn <b>Chạy code</b> (F5).</p>
+                    <p class="pc-empty-steps"><span>1 · Soạn code</span><span>2 · Nhập Input</span><span>3 · Chạy code</span></p>
+                  </div>
+                  <pre class="pc-out" id="pcOut" hidden></pre>
+                  <pre class="pc-err" id="pcErr" hidden></pre>
+                </div>
+                <div class="pc-problems" id="pcProblemsView" role="tabpanel" aria-labelledby="pcTabProblems" tabindex="0" hidden>
+                  <div class="pc-problems-empty" id="pcProblemsEmpty">
+                    <strong>Chưa có lỗi nào được ghi nhận</strong>
+                    <p>Khi biên dịch thất bại hoặc g++ trả về cảnh báo, chi tiết sẽ hiện ở đây và được đánh dấu trực tiếp trong code. Nhấp vào một dòng để chuyển tới đúng vị trí.</p>
+                  </div>
+                  <ul class="pc-problem-list" id="pcProblemList" hidden></ul>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <footer class="pc-runbar" aria-label="Thanh trạng thái chạy chương trình">
+          <span class="pc-runbar-state">
+            <span class="pc-runbar-dot" id="pcRunStateDot" data-status="idle" aria-hidden="true"></span>
+            <span id="pcRunState">Sẵn sàng</span>
+          </span>
+          <span class="pc-runbar-timing" id="pcTiming" title="Thời gian biên dịch, thời gian chạy và thời điểm hoàn tất"></span>
+          <span class="pc-runbar-spacer"></span>
+          <span class="pc-runbar-hint">F5 / Ctrl+Enter chạy · Ctrl+S lưu · Ctrl+F tìm · Alt+kéo chọn nhiều dòng</span>
+        </footer>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span class="toast-dot" aria-hidden="true"></span>
+    <span id="toastText"></span>
+  </div>
+
+  <script src="assets/js/matrix.js"></script>
+  <script src="assets/js/quick-ref-data.js"></script>
+  <script src="assets/vendor/codemirror5/codemirror.min.js"></script>
+  <script src="assets/vendor/codemirror5/mode/clike/clike.min.js"></script>
+  <script src="assets/vendor/codemirror5/addon/edit/matchbrackets.min.js"></script>
+  <script src="assets/vendor/codemirror5/addon/edit/closebrackets.min.js"></script>
+  <script src="assets/vendor/codemirror5/addon/fold/foldcode.min.js"></script>
+  <script src="assets/vendor/codemirror5/addon/fold/foldgutter.min.js"></script>
+  <script src="assets/vendor/codemirror5/addon/fold/brace-fold.min.js"></script>
+  <script src="assets/vendor/codemirror5/addon/fold/comment-fold.min.js"></script>
+  <script src="assets/vendor/codemirror5/addon/selection/active-line.min.js"></script>
+  <script src="assets/vendor/codemirror5/addon/search/searchcursor.min.js"></script>
+  <script src="assets/vendor/codemirror5/addon/search/search.min.js"></script>
+  <script src="assets/vendor/codemirror5/addon/dialog/dialog.min.js"></script>
+  <script src="assets/js/practice.js"></script>
+</body>
+</html>

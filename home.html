@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CodeSkill — Trang chủ</title>
+  <meta name="description" content="Trang chủ CodeSkill (CSE122) — tổng quan phòng luyện Lập trình cơ bản: lộ trình, tra cứu nhanh, luyện code, quiz và bài tập." />
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A1410'/%3E%3Crect x='1' y='1' width='62' height='62' rx='13' fill='none' stroke='%23365314' stroke-width='2'/%3E%3Ctext x='32' y='43' font-family='Consolas,monospace' font-size='22' font-weight='bold' text-anchor='middle' fill='%23A3E635'%3E%26lt;/%26gt;%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;700;800&family=Inter:wght@400;700;800&family=JetBrains+Mono:wght@400;700&display=swap" />
+  <link rel="stylesheet" href="assets/css/base.css" />
+  <link rel="stylesheet" href="assets/css/home.css" />
+  <link rel="stylesheet" href="assets/css/quick-ref.css" />
+  <style>html:not(.auth-ready) body { visibility: hidden; }</style>
+  <noscript><style>html body { visibility: visible; }</style></noscript>
+
+  <!-- Chặn truy cập trang chủ khi chưa đăng nhập -->
+  <script src="assets/js/validation.js"></script>
+  <script src="assets/js/auth-service.js"></script>
+  <script>
+    (function () {
+      var ok = false;
+      try {
+        var session = window.AuthService && AuthService.getSession();
+        ok = !!(session && session.user && session.user.role);
+      } catch (err) {
+        ok = false;
+      }
+      if (ok) {
+        document.documentElement.classList.add('auth-ready');
+      } else {
+        window.location.replace('login.html');
+      }
+    })();
+  </script>
+</head>
+<body class="home-body">
+
+  <!-- Nền Matrix nhị phân — tái sử dụng nguyên bản từ html-hop-nhat -->
+  <div id="matrix" aria-hidden="true"></div>
+  <div class="mx-veil" aria-hidden="true"></div>
+
+  <header class="home-head" id="homeHead">
+    <div class="wrap home-head-inner">
+      <a class="brand" href="home.html" aria-label="CodeSkill — trang chủ">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="14" viewBox="0 0 11 8" fill="#A3E635" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2 0h1v1H2V0zm6 0h1v1H8V0zM3 1h1v1H3V1zm4 0h1v1H7V1zM2 2h7v1H2V2zM1 3h2v1H1V3zm3 0h3v1H4V3zm4 0h2v1H8V3zM0 4h11v1H0V4zM0 5h1v2H0V5zm2 0h7v1H2V5zm8 0h1v2h-1V5zM2 6h1v1H2V6zm6 0h1v1H8V6zM3 7h2v1H3V7zm3 0h2v1H6V7z" />
+          </svg>
+        </span>
+        <span class="brand-name">CODESKILL <span class="brand-sep">·</span> CSE122</span>
+      </a>
+
+      <nav class="hnav" id="homeNav" aria-label="Điều hướng trang chủ">
+        <a href="theory.html">Lộ trình</a>
+        <a href="#tra-cuu-nhanh">Tra cứu nhanh</a>
+        <a href="practice.html">Luyện code</a>
+        <a href="quiz.html">Quiz</a>
+        <a href="bai-tap.html">Bài tập</a>
+      </nav>
+
+      <div class="home-actions">
+        <div class="user-chip" id="userChip" title="Phiên đăng nhập">
+          <span class="user-avatar" id="userInitials" aria-hidden="true">?</span>
+          <span class="user-meta">
+            <b id="userName">Đang tải…</b>
+            <span id="userRole">—</span>
+          </span>
+        </div>
+        <button class="btn-logout" id="logoutBtn" type="button" title="Đăng xuất khỏi phiên hiện tại">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <path d="m16 17 5-5-5-5" />
+            <path d="M21 12H9" />
+          </svg>
+          <span>Đăng xuất</span>
+        </button>
+        <button class="icon-btn nav-burger" id="navBurger" type="button" aria-label="Mở menu" aria-expanded="false" aria-controls="homeNav">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== HERO ===== -->
+    <section class="hero" id="tong-quan" aria-labelledby="heroTitle">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <span class="hero-kicker"><span class="dot" aria-hidden="true"></span> Phòng luyện đang mở · CSE122</span>
+            <h1 id="heroTitle">Học <span class="hl-lime">lập trình</span>.<br>Làm chủ <span class="hl-cyan">tương lai</span>.</h1>
+            <div class="hero-cta">
+              <a class="btn btn-primary" href="#chuc-nang">Khám phá hệ thống →</a>
+              <a class="btn btn-ghost" href="theory.html">Vào lộ trình →</a>
+            </div>
+          </div>
+
+          <div class="hero-window-wrap">
+            <div class="window hero-editor">
+              <div class="window-bar">
+                <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                main.cpp
+                <span class="spacer"></span>
+                <button class="btn btn-cyan btn-sm" id="heroReplay" type="button">↻ Gõ lại</button>
+              </div>
+              <pre id="heroCode" aria-label="Ví dụ code C++ đang được gõ tự động"><code id="heroCodeText"><span class="tok-pre">#include</span> <span class="tok-lib">&lt;iostream&gt;</span>
+<span class="tok-kw">using</span> <span class="tok-kw">namespace</span> std;
+
+<span class="tok-type">int</span> <span class="tok-fn">main</span><span class="tok-brk">()</span> <span class="tok-brk">{</span>
+    <span class="tok-type">int</span> <span class="tok-var">a</span> <span class="tok-op">=</span> <span class="tok-num">7</span>, <span class="tok-var">b</span> <span class="tok-op">=</span> <span class="tok-num">5</span>;
+    <span class="tok-fn">cout</span> <span class="tok-op">&lt;&lt;</span> <span class="tok-str">"Tong: "</span> <span class="tok-op">&lt;&lt;</span> <span class="tok-var">a</span> <span class="tok-op">+</span> <span class="tok-var">b</span> <span class="tok-op">&lt;&lt;</span> <span class="tok-fn">endl</span>;
+    <span class="tok-kw">for</span> <span class="tok-brk">(</span><span class="tok-type">int</span> <span class="tok-var">i</span> <span class="tok-op">=</span> <span class="tok-num">1</span>; <span class="tok-var">i</span> <span class="tok-op">&lt;=</span> <span class="tok-num">3</span>; <span class="tok-var">i</span><span class="tok-op">++</span><span class="tok-brk">)</span>
+        <span class="tok-fn">cout</span> <span class="tok-op">&lt;&lt;</span> <span class="tok-str">"CodeSkill"</span> <span class="tok-op">&lt;&lt;</span> <span class="tok-fn">endl</span>;
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+<span class="tok-brk">}</span></code><span class="caret" aria-hidden="true"></span></pre>
+            </div>
+
+            <div class="window hero-preview">
+              <div class="window-bar">
+                <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                Kết quả chạy
+              </div>
+              <pre class="hero-console" id="heroOut" aria-label="Kết quả chạy chương trình mẫu"><span id="heroOutText"></span></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-band" data-reveal>
+          <div class="stat" style="--stat-color: var(--c-lime)"><b>30</b><span>bài học trong lộ trình</span></div>
+          <div class="stat" style="--stat-color: var(--c-mint)"><b>6</b><span>chương lộ trình</span></div>
+          <div class="stat" style="--stat-color: #22d3ee"><b>18</b><span>ví dụ tra cứu nhanh</span></div>
+          <div class="stat" style="--stat-color: #fbbf24"><b>18</b><span>câu hỏi quiz</span></div>
+          <div class="stat" style="--stat-color: #60a5fa"><b>8</b><span>bài tập có test</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== MARQUEE ===== -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span><b>int</b></span><span>double</span><span>if</span><span>else</span><span><b>for</b></span><span>while</span><span><b>return</b></span><span>array</span><span>vector</span><span>string</span><span>bool</span><span>class</span><span>def</span><span>print</span><span>input</span><span>sort</span><span>search</span><span>struct</span><span>break</span><span>continue</span><span><b>main</b></span><span>cout</span><span>cin</span><span>recursion</span>
+        <span><b>int</b></span><span>double</span><span>if</span><span>else</span><span><b>for</b></span><span>while</span><span><b>return</b></span><span>array</span><span>vector</span><span>string</span><span>bool</span><span>class</span><span>def</span><span>print</span><span>input</span><span>sort</span><span>search</span><span>struct</span><span>break</span><span>continue</span><span><b>main</b></span><span>cout</span><span>cin</span><span>recursion</span>
+      </div>
+    </div>
+
+    <!-- ===== CÁC KHU VỰC CHỨC NĂNG ===== -->
+    <section class="section" id="chuc-nang" aria-labelledby="featureTitle">
+      <div class="wrap">
+        <div class="sec-head" data-reveal>
+          <span class="eyebrow">01 · chức năng</span>
+          <h2 class="sec-title" id="featureTitle">Chọn khu vực <span class="bracket">/</span> để bắt đầu</h2>
+          <p class="sec-sub">Mỗi khu vực là một khối riêng. Lộ trình đã mở với 6 chương và 30 bài đọc.</p>
+        </div>
+
+        <div class="func-list" data-reveal>
+          <a class="func-box func-box-link" id="lo-trinh" href="theory.html">
+            <span class="func-ico" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+            </span>
+            <span class="func-name">Lộ trình</span>
+            <span class="func-arrow" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+            </span>
+          </a>
+
+          <div class="func-box has-panel func-box-quickref" id="tra-cuu-nhanh">
+            <button class="func-head" type="button" aria-expanded="false" aria-controls="panel-tra-cuu-nhanh">
+              <span class="func-ico" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path><path d="M8 11h6M11 8v6"></path></svg>
+              </span>
+              <span class="func-name">Tra cứu nhanh</span>
+              <span class="func-meta">18 ví dụ · 6 nhóm</span>
+              <span class="func-arrow" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </span>
+            </button>
+            <div class="func-panel" id="panel-tra-cuu-nhanh" aria-hidden="true">
+              <div class="func-panel-inner">
+                <div class="qr-shell" id="quickRef">
+                  <div class="qr-intro">
+                    <span class="qr-eyebrow">TRA CỨU NHANH · C++ CƠ BẢN</span>
+                    <p>18 ví dụ chia đều 6 nhóm kiến thức: cú pháp, mã C++ chạy được, kết quả mô phỏng và giải thích ngắn.</p>
+                  </div>
+                  <div class="qr-tools">
+                    <div class="qr-search">
+                      <span class="qr-search-ico" aria-hidden="true">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path></svg>
+                      </span>
+                      <input id="qrSearch" type="search" placeholder="Tìm theo tên, từ khóa hoặc cú pháp C++… (ví dụ: for, cout, mảng)" aria-label="Tìm kiếm ví dụ tra cứu nhanh" autocomplete="off" spellcheck="false" />
+                      <button class="qr-search-clear" id="qrSearchClear" type="button" aria-label="Xóa từ khóa tìm kiếm" hidden>×</button>
+                    </div>
+                    <div class="qr-filter-row">
+                      <div class="qr-chips" id="qrChips" role="group" aria-label="Lọc theo nhóm kiến thức"></div>
+                      <div class="qr-toolbar-info">
+                        <span class="qr-count" id="qrCount" role="status" aria-live="polite"></span>
+                        <span class="qr-saved" id="qrSaved"></span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="qr-grid" id="qrGrid"></div>
+                  <div class="qr-empty" id="qrEmpty" hidden></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <a class="func-box func-box-link" id="luyen-code" href="practice.html">
+            <span class="func-ico" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+            </span>
+            <span class="func-name">Luyện code</span>
+            <span class="func-meta">C++ Playground · biên dịch thật</span>
+            <span class="func-arrow" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+            </span>
+          </a>
+
+          <div class="func-box has-panel" id="quiz">
+            <button class="func-head" type="button" aria-expanded="false" aria-controls="panel-quiz">
+              <span class="func-ico" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+              </span>
+              <span class="func-name">Quiz</span>
+              <span class="func-arrow" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </span>
+            </button>
+            <div class="func-panel" id="panel-quiz" aria-hidden="true">
+              <div class="func-panel-inner">
+                <div class="func-panel-body">
+                  <p class="func-desc">Đấu trường trắc nghiệm trộn nhiều ngôn ngữ, phản hồi và giải thích ngay sau mỗi câu trả lời.</p>
+                  <ul class="fc-tags"><li>18 câu hỏi</li><li>Phản hồi tức thì</li></ul>
+                  <a class="btn btn-ghost btn-sm fc-btn" href="quiz.html">Vào đấu trường →</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="func-box has-panel" id="bai-tap">
+            <button class="func-head" type="button" aria-expanded="false" aria-controls="panel-bai-tap">
+              <span class="func-ico" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="m9 14 2 2 4-4"></path></svg>
+              </span>
+              <span class="func-name">Bài tập</span>
+              <span class="func-arrow" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </span>
+            </button>
+            <div class="func-panel" id="panel-bai-tap" aria-hidden="true">
+              <div class="func-panel-inner">
+                <div class="func-panel-body">
+                  <p class="func-desc">Ngân hàng bài tập có bộ test mẫu, lời giải tham khảo và trạng thái nộp bài theo từng tài khoản.</p>
+                  <ul class="fc-tags"><li>8 bài</li><li>Độ khó</li><li>Chủ đề</li></ul>
+                  <a class="btn btn-ghost btn-sm fc-btn" href="bai-tap.html">Mở ngân hàng bài tập →</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CTA CUỐI ===== -->
+    <section class="section section-cta">
+      <div class="wrap">
+        <div class="cta-final" data-reveal>
+          <h2>return 0; <span class="op">//</span> chưa phải là kết thúc.</h2>
+          <p>Trang chủ chỉ là điểm bắt đầu. Các khu vực luyện tập sẽ lần lượt được mở để bạn đọc — viết — gỡ lỗi những chương trình đầu tiên.</p>
+          <button class="btn btn-primary" id="ctaExplore" type="button">Khám phá chức năng →</button>
+          <div class="cta-final-links">
+            <a class="btn btn-ghost" href="theory.html">Vào lộ trình học tập →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="home-foot">
+    <div class="wrap footer-inner">
+      <p><strong>CodeSkill</strong> — hệ thống hỗ trợ học Lập trình cơ bản cho sinh viên CSE122. Giao diện HTML/CSS/JS thuần, phiên đăng nhập demo.</p>
+      <p class="foot-tags"><b>int main()</b> · <b>for</b> · <b>if/else</b> · <b>return 0;</b></p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span class="toast-dot" aria-hidden="true"></span>
+    <span id="toastText"></span>
+  </div>
+
+  <script src="assets/js/matrix.js"></script>
+  <script src="assets/js/home.js"></script>
+  <script src="assets/js/quick-ref-data.js"></script>
+  <script src="assets/js/quick-ref.js"></script>
+</body>
+</html>
