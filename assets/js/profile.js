@@ -206,6 +206,48 @@
       return;
     }
 
+    if (window.AuthService && typeof window.AuthService.isDemoMode === 'function' && window.AuthService.isDemoMode()) {
+      var s = window.AuthService.getSession();
+      var u = s && s.user;
+      if (u && (!state.targetId || state.targetId === u.user_id)) {
+        var demoData = {
+          ok: true,
+          isOwner: true,
+          restricted: false,
+          profile: {
+            userId: u.user_id,
+            name: u.full_name || u.name,
+            role: u.role,
+            avatarUrl: u.avatar_url || '',
+            coverUrl: '',
+            studentId: u.student_id || '',
+            className: '',
+            schoolName: '',
+            email: u.email || '',
+            githubUrl: '',
+            bio: 'Chế độ demo (lưu trên trình duyệt) — kết nối server.py để bật đồng bộ ảnh & Cộng đồng.',
+            interests: ['cpp'],
+            joinedAt: u.created_at || Date.now(),
+            postsCount: 0,
+            likesReceived: 0,
+            commentsCount: 0,
+            savedCount: 0,
+            privacy: { profilePublic: true, showEmail: false, showStudentId: true, showClassSchool: true, showGithub: true }
+          },
+          badges: [],
+          posts: []
+        };
+        state.data = demoData;
+        renderProfile(demoData);
+        handleHashAction();
+        return;
+      }
+      container.innerHTML = '<div class="pf-card pf-section cm-empty">' +
+        '<h3>Chế độ tĩnh trên GitHub Pages</h3>' +
+        '<p>Chức năng xem hồ sơ thành viên khác cần kết nối máy chủ backend (python server/server.py hoặc ?api=...).</p></div>';
+      return;
+    }
+
     try {
       var data = await apiGetProfile();
       state.data = data;

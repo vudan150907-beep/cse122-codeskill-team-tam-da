@@ -553,6 +553,9 @@
 
   function syncProgressFromBackend() {
     if (IS_GUEST) return Promise.resolve();
+    if (window.AuthService && typeof window.AuthService.hasBackend === "function" && !window.AuthService.hasBackend()) {
+      return Promise.resolve();
+    }
     return fetch("/api/progress/me", { cache: "no-store", credentials: "same-origin" })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {

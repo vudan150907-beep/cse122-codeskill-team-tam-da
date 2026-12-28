@@ -358,4 +358,9 @@
   if (p.get('mode') === 'register' || window.location.hash === '#register') {
     switchMode('register');
   }
+
+  var demoBadge = document.getElementById('authDemoBadge');
+  if (demoBadge && window.AuthService && typeof AuthService.isDemoMode === 'function') {
+    demoBadge.hidden = !AuthService.isDemoMode();
+  }
 })();

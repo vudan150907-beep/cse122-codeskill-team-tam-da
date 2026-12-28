@@ -65,6 +65,7 @@
 
   var wsBase = toWsBase(apiBase);
   var wsUrl = (w.TERMINAL_WS_URL) || (wsBase ? (wsBase + '/api/terminal') : '/api/terminal');
+  var hasAuthBackend = Boolean(isCanonicalLocal || queryBase || explicitBase || storedBase);
   var hasBackendConfigured = Boolean(isCanonicalLocal || apiBase);
 
   var supplied = w.CODESKILL_CONFIG || {};
@@ -80,6 +81,7 @@
     isLocalHost: isLocalHost,
     isCanonicalLocal: isCanonicalLocal,
     isRemoteStatic: isRemoteHost && !apiBase,
+    hasAuthBackend: hasAuthBackend,
     hasBackendConfigured: hasBackendConfigured,
     resolveApi: function (path) {
       if (!path) return apiBase || '';

@@ -100,13 +100,14 @@
     var name = (data && data.name) || user.full_name || user.name || user.email || user.user_id;
     var avatarUrl = (data && data.avatarUrl) || user.avatar_url || '';
     var roleText = ROLE_LABELS[user.role] || user.role;
+    var roleDisplay = user.student_id ? (roleText + ' · ' + user.student_id) : roleText;
 
     var nameEl = document.getElementById('userName');
     var roleEl = document.getElementById('userRole');
     var iniEl = document.getElementById('userInitials');
     var chipEl = document.getElementById('userChip');
     if (nameEl) nameEl.textContent = name;
-    if (roleEl) roleEl.textContent = roleText;
+    if (roleEl) roleEl.textContent = roleDisplay;
     setAvatarElement(iniEl, avatarUrl, name);
     if (chipEl) {
       chipEl.title = name + ' (' + (user.student_id || user.email || user.user_id) + ') · Bấm để mở menu tài khoản';
@@ -116,7 +117,7 @@
     var menuName = document.getElementById('csMenuName');
     var menuRole = document.getElementById('csMenuRole');
     if (menuName) menuName.textContent = name;
-    if (menuRole) menuRole.textContent = roleText;
+    if (menuRole) menuRole.textContent = roleDisplay;
     setAvatarElement(menuAvatar, avatarUrl, name);
   }
 
@@ -138,6 +139,9 @@
   function syncFromServer() {
     var user = getSessionUser();
     if (!user) return Promise.resolve(null);
+    if (window.AuthService && typeof window.AuthService.isDemoMode === 'function' && window.AuthService.isDemoMode()) {
+      return Promise.resolve(null);
+    }
     return fetch('/api/community/user-chip', { cache: 'no-store', credentials: 'same-origin' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {

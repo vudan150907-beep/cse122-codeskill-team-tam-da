@@ -19,6 +19,7 @@
 
   function syncArenaRun(mode, score, xpDelta, apDelta, won, detail) {
     if (IS_GUEST) return;
+    if (window.AuthService && typeof window.AuthService.hasBackend === 'function' && !window.AuthService.hasBackend()) return;
     var clientRunId = mode + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
     fetch('/api/arena/record', {
       method: 'POST',
@@ -2441,7 +2442,7 @@
     initBattleUiEnhancements();
     updateBattleSetupUi();
     renderLobby();
-    if (!IS_GUEST) {
+    if (!IS_GUEST && (!window.AuthService || !window.AuthService.hasBackend || window.AuthService.hasBackend())) {
       fetch('/api/progress/me', { cache: 'no-store', credentials: 'same-origin' })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (d) {
