@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Quiz Arena · CodeSkill · CSE122</title>
-  <meta name="description" content="Quiz Arena CodeSkill (CSE122) — 18 câu hỏi trắc nghiệm Python, JavaScript, C/C++, SQL & Web với combo XP, 50:50, gợi ý và xem lại lời giải." />
+  <title>Đấu trường C++ · CodeSkill · CSE122</title>
+  <meta name="description" content="Đấu trường C++ CodeSkill (CSE122): Sinh tồn kiến thức, Thử thách lập trình (hoàn thiện code, tìm lỗi, ghép code) và Đối đầu lập trình — chấm bằng biên dịch C++ thật." />
   <meta name="theme-color" content="#000000" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A1410'/%3E%3Crect x='1' y='1' width='62' height='62' rx='13' fill='none' stroke='%23365314' stroke-width='2'/%3E%3Ctext x='32' y='43' font-family='Consolas,monospace' font-size='22' font-weight='bold' text-anchor='middle' fill='%23A3E635'%3E%26lt;/%26gt%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -13,10 +13,12 @@
   <link rel="stylesheet" href="assets/css/base.css" />
   <link rel="stylesheet" href="assets/css/home.css" />
   <link rel="stylesheet" href="assets/css/quiz-baitap.css" />
+  <link rel="stylesheet" href="assets/css/arena.css" />
   <style>html:not(.auth-ready) body { visibility: hidden; }</style>
   <noscript><style>html body { visibility: visible; }</style></noscript>
 
-  <!-- Chặn truy cập Quiz khi chưa đăng nhập -->
+  <!-- Chặn truy cập Đấu trường khi chưa đăng nhập -->
+  <script src="assets/js/config.js"></script>
   <script src="assets/js/validation.js"></script>
   <script src="assets/js/auth-service.js"></script>
   <script>
@@ -30,13 +32,20 @@
       }
       if (ok) {
         document.documentElement.classList.add('auth-ready');
+      } else if (window.AuthService && typeof AuthService.ready === 'function') {
+        AuthService.ready().then(function () {
+          document.documentElement.classList.add('auth-ready');
+        });
+        window.setTimeout(function () {
+          document.documentElement.classList.add('auth-ready');
+        }, 1200);
       } else {
-        window.location.replace('login.html');
+        document.documentElement.classList.add('auth-ready');
       }
     })();
   </script>
 </head>
-<body class="home-body quiz-body">
+<body class="home-body quiz-body arena-body">
 
   <!-- Nền Matrix nhị phân — dùng chung với trang chủ -->
   <div id="matrix" aria-hidden="true"></div>
@@ -58,11 +67,20 @@
         <a href="theory.html">Lộ trình</a>
         <a href="home.html#tra-cuu-nhanh">Tra cứu nhanh</a>
         <a href="practice.html">Luyện code</a>
-        <a href="quiz.html" class="is-active" aria-current="page">Quiz</a>
+        <a href="quiz.html" class="is-active" aria-current="page">Đấu trường</a>
         <a href="bai-tap.html">Bài tập</a>
+        <a href="community.html">Cộng đồng</a>
       </nav>
 
       <div class="home-actions">
+        <button class="icon-btn arena-sound-btn" id="soundToggle" type="button" data-sound-toggle aria-pressed="true" aria-label="Bật hoặc tắt âm thanh trò chơi" title="Âm thanh: BẬT (bấm để tắt)">
+          <svg class="sound-on-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5 6 9H2v6h4l5 4V5z" /><path d="M15.5 8.5a5 5 0 0 1 0 7" /><path d="M19 5a9 9 0 0 1 0 14" />
+          </svg>
+          <svg class="sound-off-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5 6 9H2v6h4l5 4V5z" /><path d="m22 9-6 6" /><path d="m16 9 6 6" />
+          </svg>
+        </button>
         <div class="user-chip" id="userChip" title="Phiên đăng nhập">
           <span class="user-avatar" id="userInitials" aria-hidden="true">?</span>
           <span class="user-meta">
@@ -87,206 +105,535 @@
     </div>
   </header>
 
-  <main class="cs-container">
-    <!-- ==================== VIEW 1: LOBBY ==================== -->
+  <main class="cs-container arena-container">
+    <!-- ==================== VIEW: LOBBY ==================== -->
     <section id="view-lobby">
-      <div class="cs-hero">
+      <div class="cs-hero arena-hero">
         <div>
-          <div class="cs-eyebrow">04 · ĐẤU TRƯỜNG TRẮC NGHIỆM</div>
-          <h1 class="cs-title">Quiz <span class="accent">CodeSkill Arena</span></h1>
+          <div class="cs-eyebrow">04 · SÂN CHƠI LẬP TRÌNH C++</div>
+          <h1 class="cs-title">ĐẤU TRƯỜNG <span class="accent">C++</span></h1>
           <p class="cs-subtitle">
-            18 câu hỏi trộn nhiều ngôn ngữ (Python, JavaScript, C/C++, SQL &amp; Web). Trả lời nhanh để nhân chuỗi <strong>Combo</strong>, nhận phản hồi và giải thích "à ha!" ngay lập tức!
+            Kiểm tra kiến thức, thực hành lập trình và đối đầu C++.
           </p>
-        </div>
-
-        <div class="cs-stats-strip">
-          <div class="cs-stat-box">
-            <div class="cs-stat-label">Kỷ lục</div>
-            <div class="cs-stat-val" id="stat-best">0%</div>
-          </div>
-          <div class="cs-stat-box">
-            <div class="cs-stat-label">Tổng XP</div>
-            <div class="cs-stat-val" id="stat-xp">0</div>
-          </div>
-          <div class="cs-stat-box">
-            <div class="cs-stat-label">Max Streak</div>
-            <div class="cs-stat-val" id="stat-streak">0</div>
-          </div>
-          <div class="cs-stat-box">
-            <div class="cs-stat-label">Lượt chơi</div>
-            <div class="cs-stat-val" id="stat-runs">0</div>
+          <div class="arena-provider-row">
+            <span class="cs-chip arena-provider-chip" id="arena-provider">Máy chấm: đang kiểm tra…</span>
+            <span class="cs-chip">C++17 · g++ thật</span>
+            <span class="cs-chip">Nguồn: K67 NMLT Chương 1–6</span>
           </div>
         </div>
-      </div>
 
-      <div class="quiz-lobby-grid">
-        <button type="button" class="cs-card cs-card-interactive quiz-mode-card selected" data-mode="full">
-          <span class="quiz-mode-num">MODE 01 · FULL RUN</span>
-          <h3 class="quiz-mode-title">Đấu trường đầy đủ</h3>
-          <p class="quiz-mode-desc">Chinh phục trọn bộ 18 câu hỏi trộn ngẫu nhiên từ dễ đến khó. Có đủ 2 trợ giúp 50:50 &amp; Gợi ý.</p>
-          <div class="quiz-mode-tags">
-            <span class="cs-chip cs-chip-easy">18 câu hỏi</span>
-            <span class="cs-chip">Phản hồi tức thì</span>
+        <div class="arena-rank-card">
+          <div class="arena-rank-top">
+            <div>
+              <div class="cs-stat-label">Danh hiệu của bạn</div>
+              <div class="arena-rank-title" id="lb-rank">Newbie Coder</div>
+              <div class="arena-rank-sub" id="lb-rank-sub">Tân binh · 0 điểm Đấu trường</div>
+            </div>
+            <div class="arena-points-badge">
+              <strong id="lb-points">0</strong>
+              <span>Arena Points</span>
+            </div>
           </div>
-        </button>
-
-        <button type="button" class="cs-card cs-card-interactive quiz-mode-card" data-mode="blitz">
-          <span class="quiz-mode-num">MODE 02 · SPEED BLITZ</span>
-          <h3 class="quiz-mode-title">Bắn nhanh 10 câu</h3>
-          <p class="quiz-mode-desc">Phiên ngắn gọn 3 phút để khởi động não trước giờ học hoặc thi thử tốc độ cùng bạn bè.</p>
-          <div class="quiz-mode-tags">
-            <span class="cs-chip cs-chip-medium">10 câu ngẫu nhiên</span>
-            <span class="cs-chip">Combo XP x2</span>
+          <div class="quiz-progress-track arena-rank-track">
+            <div class="quiz-progress-fill" id="lb-rank-fill"></div>
           </div>
-        </button>
-
-        <button type="button" class="cs-card cs-card-interactive quiz-mode-card" data-mode="lang">
-          <span class="quiz-mode-num">MODE 03 · FOCUS</span>
-          <h3 class="quiz-mode-title">Luyện theo ngôn ngữ</h3>
-          <p class="quiz-mode-desc">Chọn đúng ngôn ngữ bạn đang ôn để tập trung giải quyết điểm yếu trước khi vào đấu trường lớn.</p>
-          <div class="quiz-mode-tags">
-            <span class="cs-chip cs-chip-lang">Python / JS / C++ / SQL</span>
-          </div>
-        </button>
-      </div>
-
-      <div id="lang-picker-wrap" class="cs-card quiz-lang-picker hidden">
-        <div class="quiz-lang-picker-label">Chọn ngôn ngữ muốn luyện:</div>
-        <div class="cs-filter-group">
-          <button type="button" class="cs-pill-btn active" data-lang="Tất cả">Tất cả</button>
-          <button type="button" class="cs-pill-btn" data-lang="Python">Python</button>
-          <button type="button" class="cs-pill-btn" data-lang="JavaScript">JavaScript</button>
-          <button type="button" class="cs-pill-btn" data-lang="C/C++">C/C++</button>
-          <button type="button" class="cs-pill-btn" data-lang="SQL / Web">SQL / Web</button>
+          <div class="arena-rank-next" id="lb-rank-next">Còn 600 điểm để lên Code Explorer</div>
         </div>
       </div>
 
-      <div class="cs-card quiz-options-row">
-        <div class="quiz-options-left">
-          <label class="cs-toggle">
-            <input type="checkbox" id="opt-timer" checked />
-            <span>Đồng hồ 25s/câu (có thưởng tốc độ)</span>
-          </label>
-          <label class="cs-toggle">
-            <input type="checkbox" id="opt-sound" checked />
-            <span>Hiệu ứng âm thanh game</span>
-          </label>
+      <div class="cs-stats-strip arena-stats-strip">
+        <div class="cs-stat-box"><div class="cs-stat-label">Trận đối đầu</div><div class="cs-stat-val" id="lb-matches">0</div></div>
+        <div class="cs-stat-box"><div class="cs-stat-label">Thắng – Thua – Hòa</div><div class="cs-stat-val arena-small-val" id="lb-record">0 – 0 – 0</div></div>
+        <div class="cs-stat-box"><div class="cs-stat-label">Max Combo</div><div class="cs-stat-val" id="lb-combo">x0</div></div>
+        <div class="cs-stat-box"><div class="cs-stat-label">Câu trả lời đúng</div><div class="cs-stat-val" id="lb-correct">0</div></div>
+        <div class="cs-stat-box"><div class="cs-stat-label">Thử thách xong</div><div class="cs-stat-val" id="lb-challenges">0</div></div>
+        <div class="cs-stat-box"><div class="cs-stat-label">Thời gian tốt nhất</div><div class="cs-stat-val arena-small-val" id="lb-besttime">—</div></div>
+      </div>
+
+      <div class="arena-cards">
+        <article class="arena-card arena-card-survival">
+          <div class="arena-card-glow" aria-hidden="true"></div>
+          <div class="arena-card-icon" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 0-7 7c0 2.4 1.2 4.3 2.6 5.7.7.7 1.4 1.9 1.4 3.3h6c0-1.4.7-2.6 1.4-3.3C17.8 13.3 19 11.4 19 9a7 7 0 0 0-7-7z"/><path d="M9.5 21h5"/><path d="M10 18h4"/></svg>
+          </div>
+          <div class="arena-card-kicker">MODE 01 · SINH TỒN</div>
+          <h3 class="arena-card-title">Sinh tồn kiến thức</h3>
+          <p class="arena-card-desc">Trắc nghiệm C++ theo chủ đề, đồng hồ mỗi câu, 3 mạng và nhân chuỗi Combo.</p>
+          <div class="arena-card-tags">
+            <span class="cs-chip cs-chip-easy">15 câu / lượt</span>
+            <span class="cs-chip cs-chip-medium">3 mạng</span>
+            <span class="cs-chip">15–30 giây / câu</span>
+            <span class="cs-chip">Combo &amp; điểm thưởng tốc độ</span>
+          </div>
+          <div class="arena-card-foot">
+            <span class="arena-card-meta">Trắc nghiệm · Cá nhân</span>
+            <button type="button" class="cs-btn cs-btn-primary arena-card-btn" id="card-survival" data-open-mode="survival">Bắt đầu →</button>
+          </div>
+        </article>
+
+        <article class="arena-card arena-card-challenge">
+          <div class="arena-card-glow" aria-hidden="true"></div>
+          <div class="arena-card-icon" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6-6 6 6 6"/><path d="m16 6 6 6-6 6"/><path d="m13.5 4-3 16"/></svg>
+          </div>
+          <div class="arena-card-kicker">MODE 02 · THỬ THÁCH LẬP TRÌNH</div>
+          <h3 class="arena-card-title">Thử thách lập trình</h3>
+          <p class="arena-card-desc">4 thử thách: 2 bài viết code C++, 1 bài tìm lỗi sửa lỗi và 1 bài ghép dòng code. Chấm bằng biên dịch C++ thật.</p>
+          <div class="arena-card-tags">
+            <span class="cs-chip cs-chip-easy">Hoàn thiện code · 100đ</span>
+            <span class="cs-chip cs-chip-medium">Tìm lỗi sai · 150đ</span>
+            <span class="cs-chip cs-chip-hard">Ghép code · 200đ</span>
+          </div>
+          <div class="arena-card-foot">
+            <span class="arena-card-meta">Thực hành · Cá nhân</span>
+            <button type="button" class="cs-btn cs-btn-primary arena-card-btn" id="card-challenge" data-open-mode="challenge">Bắt đầu →</button>
+          </div>
+        </article>
+
+        <article class="arena-card arena-card-battle">
+          <div class="arena-card-glow" aria-hidden="true"></div>
+          <div class="arena-card-icon" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="M9.5 17.5 21 6V3h-3L6.5 14.5"/><path d="m5 14 4 4"/><path d="m8 16-4 4"/><path d="m3 21 2-2"/></svg>
+          </div>
+          <div class="arena-card-kicker">MODE 03 · ĐỐI ĐẦU LẬP TRÌNH</div>
+          <h3 class="arena-card-title">Đối đầu lập trình</h3>
+          <p class="arena-card-desc">Chia đôi 50-50: bạn viết code, đối thủ chỉ hiện tiến độ và dòng đang gõ (ẩn code thật).</p>
+          <div class="arena-card-tags">
+            <span class="cs-chip cs-chip-easy">Solo Bot</span>
+            <span class="cs-chip cs-chip-medium">Người chơi thật</span>
+            <span class="cs-chip">3 · 5 · 10 phút</span>
+          </div>
+          <div class="arena-card-foot">
+            <span class="arena-card-meta">1 đấu 1 · Có xếp hạng</span>
+            <button type="button" class="cs-btn cs-btn-primary arena-card-btn" id="card-battle" data-open-mode="battle">Tìm trận ⚔</button>
+          </div>
+        </article>
+      </div>
+
+      <!-- Bảng chuẩn bị trận đối đầu -->
+      <div class="cs-card arena-setup hidden" id="battle-setup">
+        <div class="arena-setup-head">
+          <div>
+            <div class="cs-eyebrow">MODE 03 · PHÒNG CHỜ ĐỐI ĐẦU</div>
+            <h2 class="arena-setup-title">Chọn cách vào trận</h2>
+          </div>
+          <button type="button" class="cs-btn cs-btn-sm cs-btn-ghost" id="bs-close">Đóng</button>
         </div>
 
-        <div class="quiz-options-right">
-          <span class="quiz-keyhint">Mẹo phím: 1-4 / A-D · Enter</span>
-          <button type="button" class="cs-btn cs-btn-primary" id="btn-start-quiz">Bắt đầu đấu trường →</button>
+        <div class="arena-setup-grid">
+          <div class="arena-setup-col">
+            <div class="arena-field-label">Độ khó đối thủ (Solo Bot)</div>
+            <div class="cs-filter-group" id="bs-diff">
+              <button type="button" class="cs-pill-btn" data-bot-diff="Dễ">Dễ</button>
+              <button type="button" class="cs-pill-btn active" data-bot-diff="Trung bình">Trung bình</button>
+              <button type="button" class="cs-pill-btn" data-bot-diff="Khó">Khó</button>
+            </div>
+            <p class="arena-bot-info" id="bs-info">Đối thủ: Bot Chiến Binh · tốc độ vừa, biết tự sửa lỗi.</p>
+
+            <div class="arena-field-label">Thời gian trận đấu</div>
+            <div class="cs-filter-group" id="bs-dur">
+              <button type="button" class="cs-pill-btn" data-battle-dur="180">3 phút</button>
+              <button type="button" class="cs-pill-btn active" data-battle-dur="300">5 phút</button>
+              <button type="button" class="cs-pill-btn" data-battle-dur="600">10 phút</button>
+            </div>
+          </div>
+
+          <div class="arena-setup-col">
+            <div class="arena-field-label">Đấu với Bot (luật thật, chấm thật)</div>
+            <p class="arena-setup-note">Bot có sẵn lời giải tham chiếu và nộp qua <strong>cùng máy chấm</strong> với bạn. Bot mô phỏng theo chiến thuật cố định (không phải AI): mức Dễ gõ chậm và hay sai, mức Khó nhanh và ít sai.</p>
+            <button type="button" class="cs-btn cs-btn-primary arena-start-btn" id="bs-start">⚔ Vào trận với Bot</button>
+
+            <div class="arena-online-box">
+              <div class="arena-field-label">Đối thủ là người chơi thật</div>
+              <button type="button" class="cs-btn arena-start-btn" id="bs-online">🌐 Tìm đối thủ thật</button>
+              <div class="arena-online-msg hidden" id="bs-online-msg" role="status"></div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== VIEW 2: ACTIVE ARENA ==================== -->
-    <section id="view-arena" class="hidden">
-      <div class="quiz-stage">
-        <div class="quiz-hud">
-          <div class="quiz-hud-left">
-            <button type="button" class="cs-btn cs-btn-sm cs-btn-ghost" id="btn-quit-quiz">← Thoát</button>
-            <span class="cs-chip" id="hud-progress">01 / 18</span>
-            <span class="quiz-streak-pill" id="hud-streak">🔥 x1</span>
+    <!-- ==================== VIEW: MODE 1 — SINH TỒN KIẾN THỨC ==================== -->
+    <section id="view-survival" class="hidden">
+      <div class="arena-stage">
+        <div class="arena-hud">
+          <div class="arena-hud-left">
+            <button type="button" class="cs-btn cs-btn-sm cs-btn-ghost" id="sv-quit">← Thoát</button>
+            <span class="cs-chip" id="sv-progress">Câu 1 / 15</span>
+            <span class="arena-lives" id="sv-lives" aria-label="Số mạng còn lại"></span>
+            <span class="arena-combo" id="sv-combo">🔥 COMBO: x0</span>
           </div>
-          <div class="quiz-hud-right">
-            <span class="cs-chip cs-chip-easy" id="hud-xp">0 XP</span>
-            <span class="cs-chip quiz-hud-timer" id="hud-timer">25s</span>
+          <div class="arena-hud-right">
+            <span class="cs-chip" id="sv-streak">Chuỗi tốt nhất: 0</span>
+            <span class="cs-chip cs-chip-easy" id="sv-score">0 điểm</span>
+            <span class="arena-timer-pill" id="sv-timer">15s</span>
           </div>
         </div>
 
-        <div class="quiz-progress-track">
-          <div class="quiz-progress-fill" id="quiz-progress-fill"></div>
-        </div>
-        <div class="quiz-timer-track">
-          <div class="quiz-timer-fill" id="quiz-timer-fill"></div>
+        <div class="arena-bars">
+          <div class="quiz-progress-track"><div class="quiz-progress-fill" id="sv-progress-fill"></div></div>
+          <div class="quiz-timer-track" id="sv-timer-track"><div class="quiz-timer-fill" id="sv-timer-fill"></div></div>
         </div>
 
-        <div class="cs-card">
+        <div class="cs-card arena-question-card">
           <div class="quiz-q-meta">
             <div class="quiz-q-tags">
-              <span class="cs-chip cs-chip-lang" id="q-lang">Python</span>
-              <span class="cs-chip" id="q-topic">Chủ đề</span>
+              <span class="cs-chip cs-chip-lang" id="sv-chapter">Chương 1</span>
+              <span class="cs-chip" id="sv-topic">Chủ đề</span>
+              <span class="cs-chip" id="sv-points">100 điểm</span>
             </div>
-            <span class="cs-chip cs-chip-easy" id="q-diff">Dễ</span>
+            <span class="cs-chip cs-chip-easy" id="sv-diff">Dễ</span>
           </div>
 
-          <h2 class="quiz-q-text" id="q-text">Đang tải câu hỏi...</h2>
-          <pre class="cs-code-box hidden" id="q-code"></pre>
+          <h2 class="quiz-q-text" id="sv-question">Đang tải câu hỏi…</h2>
+          <pre class="cs-code-box hidden" id="sv-code"></pre>
 
-          <div class="quiz-answers-grid" id="q-answers"></div>
+          <div class="arena-answers" id="sv-answers"></div>
 
-          <div class="quiz-hint-box hidden" id="q-hint-box"></div>
-          <div class="quiz-feedback hidden" id="q-feedback"></div>
+          <div class="arena-feedback hidden" id="sv-feedback"></div>
 
-          <div class="quiz-lifelines">
-            <div class="quiz-result-actions-group">
-              <button type="button" class="cs-btn cs-btn-sm cs-btn-ghost" id="btn-5050">✂️ 50:50</button>
-              <button type="button" class="cs-btn cs-btn-sm cs-btn-ghost" id="btn-hint">💡 Gợi ý</button>
-            </div>
-            <button type="button" class="cs-btn cs-btn-primary hidden" id="btn-next">Câu tiếp theo →</button>
+          <div class="arena-question-foot">
+            <span class="arena-foot-note" id="sv-correct-count">Đúng: 0</span>
+            <button type="button" class="cs-btn cs-btn-sm cs-btn-primary hidden" id="sv-next">Câu tiếp theo →</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== VIEW 3: RESULTS ==================== -->
-    <section id="view-result" class="hidden">
-      <div class="quiz-stage">
-        <div class="cs-card">
+    <!-- ==================== VIEW: MODE 1 — KẾT QUẢ ==================== -->
+    <section id="view-survival-result" class="hidden">
+      <div class="arena-stage">
+        <div class="cs-card arena-result-card">
           <div class="quiz-result-hero">
-            <div class="quiz-score-ring" id="res-ring">
+            <div class="quiz-score-ring" id="sv-res-ring">
               <div class="quiz-score-ring-inner">
-                <strong id="res-pct">0%</strong>
-                <span id="res-score-label">0/18 câu</span>
+                <strong id="sv-res-score">0</strong>
+                <span>điểm</span>
               </div>
             </div>
-            <div>
-              <div class="cs-eyebrow">KẾT QUẢ PHIÊN ĐẤU</div>
-              <h2 class="quiz-result-title" id="res-rank">Chiến binh</h2>
-              <p class="quiz-result-desc" id="res-desc"></p>
-              <div class="cs-stats-strip">
-                <div class="cs-stat-box">
-                  <div class="cs-stat-label">XP nhận</div>
-                  <div class="cs-stat-val" id="res-xp">+0</div>
-                </div>
-                <div class="cs-stat-box">
-                  <div class="cs-stat-label">Max Streak</div>
-                  <div class="cs-stat-val" id="res-streak">x0</div>
-                </div>
-                <div class="cs-stat-box">
-                  <div class="cs-stat-label">Thời gian</div>
-                  <div class="cs-stat-val" id="res-time">0s</div>
-                </div>
+            <div class="arena-result-main">
+              <div class="cs-eyebrow">KẾT QUẢ SINH TỒN KIẾN THỨC</div>
+              <h2 class="quiz-result-title" id="sv-res-rank">NEWBIE CODER</h2>
+              <p class="quiz-result-desc" id="sv-res-desc"></p>
+              <div class="cs-stats-strip arena-res-stats">
+                <div class="cs-stat-box"><div class="cs-stat-label">Đã trả lời</div><div class="cs-stat-val" id="sv-res-answered">0</div></div>
+                <div class="cs-stat-box"><div class="cs-stat-label">Đúng</div><div class="cs-stat-val" id="sv-res-correct">0</div></div>
+                <div class="cs-stat-box"><div class="cs-stat-label">Sai / Hết giờ</div><div class="cs-stat-val" id="sv-res-wrong">0</div></div>
+                <div class="cs-stat-box"><div class="cs-stat-label">Max Combo</div><div class="cs-stat-val" id="sv-res-combo">x0</div></div>
+                <div class="cs-stat-box"><div class="cs-stat-label">Thời gian TB/câu</div><div class="cs-stat-val arena-small-val" id="sv-res-avgtime">0.0s</div></div>
               </div>
             </div>
           </div>
-
           <div class="quiz-result-actions">
             <div class="quiz-result-actions-group">
-              <button type="button" class="cs-btn cs-btn-primary" id="btn-play-again">↻ Chơi lượt mới</button>
-              <button type="button" class="cs-btn hidden" id="btn-retry-wrong">Đấu lại câu sai</button>
+              <button type="button" class="cs-btn cs-btn-primary" id="sv-replay">↻ Chơi lại</button>
+              <button type="button" class="cs-btn cs-btn-ghost" id="sv-home">Trở về Đấu trường</button>
             </div>
-            <a class="cs-btn cs-btn-ghost" href="bai-tap.html">Sang Ngân hàng Bài tập →</a>
+            <span class="arena-result-xp" id="sv-res-xp">+0 XP</span>
           </div>
         </div>
 
         <div class="quiz-review-bar">
-          <h3 class="quiz-review-heading">Xem lại lời giải từng câu</h3>
-          <div class="cs-filter-group">
-            <button type="button" class="cs-pill-btn active" data-review-filter="all">Tất cả</button>
-            <button type="button" class="cs-pill-btn" data-review-filter="wrong">Chỉ câu sai</button>
+          <h3 class="quiz-review-heading">Xem lại các câu đã trả lời</h3>
+        </div>
+        <div class="quiz-review-list" id="sv-res-review"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: MODE 2 — THỬ THÁCH LẬP TRÌNH ==================== -->
+    <section id="view-challenge" class="hidden">
+      <div class="arena-stage">
+        <div class="arena-hud">
+          <div class="arena-hud-left">
+            <button type="button" class="cs-btn cs-btn-sm cs-btn-ghost" id="ch-quit">← Thoát</button>
+            <div class="arena-steps" id="ch-steps"></div>
+          </div>
+          <div class="arena-hud-right">
+            <span class="cs-chip cs-chip-easy" id="ch-points">+100 điểm</span>
+            <span class="arena-timer-pill" id="ch-timer">05:00</span>
           </div>
         </div>
-        <div class="quiz-review-list" id="res-review-list"></div>
+        <div class="arena-bars">
+          <div class="quiz-timer-track"><div class="quiz-timer-fill" id="ch-timer-fill"></div></div>
+        </div>
+
+        <div class="arena-ch-header">
+          <div>
+            <div class="cs-eyebrow" id="ch-kicker">THỬ THÁCH 1/4</div>
+            <h2 class="arena-ch-title" id="ch-title">Đang tải thử thách…</h2>
+            <div class="arena-tags">
+              <span class="cs-chip" id="ch-topic">Chủ đề</span>
+              <span class="cs-chip cs-chip-easy" id="ch-diff">Dễ</span>
+              <span class="cs-chip" id="ch-form">Dạng</span>
+            </div>
+          </div>
+          <div class="arena-ch-actions">
+            <button type="button" class="cs-btn cs-btn-sm cs-btn-ghost" id="ch-hint-btn">💡 Gợi ý (<span id="ch-hint-count">0</span>/3)</button>
+            <button type="button" class="cs-btn cs-btn-sm cs-btn-ghost" id="ch-skip-next" title="Lưu trạng thái câu hiện tại và chuyển sang câu tiếp theo">Câu tiếp theo →</button>
+            <button type="button" class="cs-btn cs-btn-sm" id="ch-finish-early" title="Chốt kết quả và kết thúc thử thách">Kết thúc thử thách</button>
+          </div>
+        </div>
+
+        <div class="arena-ch-grid">
+          <div class="cs-card arena-work-pane">
+            <!-- Khung soạn code (dùng cho Hoàn thiện code & Tìm lỗi sai) -->
+            <div id="ch-editor-block">
+              <div class="arena-work-bar">
+                <span class="arena-file-name" id="ch-file-name">main.cpp</span>
+                <div class="arena-work-actions">
+                  <button type="button" class="cs-btn cs-btn-sm cs-btn-ghost" id="ch-reset">Làm lại</button>
+                  <button type="button" class="cs-btn cs-btn-sm" id="ch-run">▶ Chạy code</button>
+                  <button type="button" class="cs-btn cs-btn-sm cs-btn-primary" id="ch-submit">✓ Kiểm tra đáp án</button>
+                </div>
+              </div>
+              <div class="arena-debug-picker hidden" id="ch-line-picker"></div>
+              <div class="arena-editor-shell">
+                <div id="ch-editor" class="arena-editor-host"></div>
+              </div>
+              <div class="arena-test-output" id="ch-test-output"></div>
+            </div>
+
+            <!-- Khung ghép code -->
+            <div id="ch-order-block" class="hidden">
+              <div class="arena-work-bar">
+                <span class="arena-file-name">Ghép dòng code · loại dòng nhiễu</span>
+                <div class="arena-work-actions">
+                  <button type="button" class="cs-btn cs-btn-sm cs-btn-ghost" id="ch-order-reset">Làm lại</button>
+                  <button type="button" class="cs-btn cs-btn-sm cs-btn-primary" id="ch-order-check">✓ Kiểm tra đáp án</button>
+                </div>
+              </div>
+              <div class="arena-order-wrap">
+                <div class="arena-order-col">
+                  <div class="arena-order-head">Các dòng code (bấm hoặc kéo)</div>
+                  <div class="arena-order-pool" id="ch-order-pool"></div>
+                </div>
+                <div class="arena-order-col">
+                  <div class="arena-order-head">Chương trình của bạn</div>
+                  <div class="arena-order-built" id="ch-order-built"></div>
+                </div>
+              </div>
+              <div class="arena-test-output" id="ch-order-output"></div>
+            </div>
+
+            <div class="arena-feedback hidden" id="ch-feedback"></div>
+            <div class="arena-ch-next hidden" id="ch-next-wrap">
+              <button type="button" class="cs-btn cs-btn-primary" id="ch-next">Thử thách tiếp theo →</button>
+            </div>
+          </div>
+
+          <div class="cs-card arena-problem-pane">
+            <div id="ch-problem"></div>
+            <div class="arena-hints hidden" id="ch-hints"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: MODE 2 — KẾT QUẢ ==================== -->
+    <section id="view-challenge-result" class="hidden">
+      <div class="arena-stage">
+        <div class="cs-card arena-result-card">
+          <div class="quiz-result-hero">
+            <div class="quiz-score-ring" id="ch-res-ring">
+              <div class="quiz-score-ring-inner">
+                <strong id="ch-res-score">0</strong>
+                <span>điểm</span>
+              </div>
+            </div>
+            <div class="arena-result-main">
+              <div class="cs-eyebrow">KẾT QUẢ THỬ THÁCH LẬP TRÌNH</div>
+              <h2 class="quiz-result-title" id="ch-res-skill">Chiến binh code</h2>
+              <p class="quiz-result-desc" id="ch-res-skill-desc"></p>
+              <div class="cs-stats-strip arena-res-stats">
+                <div class="cs-stat-box"><div class="cs-stat-label">Hoàn thành</div><div class="cs-stat-val" id="ch-res-done">0/4</div></div>
+                <div class="cs-stat-box"><div class="cs-stat-label">Tổng thời gian</div><div class="cs-stat-val arena-small-val" id="ch-res-time">00:00</div></div>
+                <div class="cs-stat-box"><div class="cs-stat-label">Số lần chỉnh sửa code</div><div class="cs-stat-val" id="ch-res-edits">0</div></div>
+                <div class="cs-stat-box"><div class="cs-stat-label">XP nhận</div><div class="cs-stat-val" id="ch-res-xp">+0</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="quiz-result-actions">
+            <div class="quiz-result-actions-group">
+              <button type="button" class="cs-btn cs-btn-primary" id="ch-replay">↻ Chơi lại</button>
+              <button type="button" class="cs-btn cs-btn-ghost" id="ch-home">Trở về Đấu trường</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="quiz-review-bar">
+          <h3 class="quiz-review-heading">Chi tiết 4 thử thách</h3>
+        </div>
+        <div class="arena-breakdown" id="ch-res-breakdown"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: MODE 3 — ĐỐI ĐẦU LẬP TRÌNH ==================== -->
+    <section id="view-battle" class="hidden">
+      <!-- Màn VS -->
+      <div class="arena-stage" id="btl-intro">
+        <div class="cs-card arena-vs-card">
+          <div class="cs-eyebrow arena-vs-kicker">MODE 03 · ĐỐI ĐẦU LẬP TRÌNH</div>
+          <div class="arena-vs-row">
+            <div class="arena-vs-side arena-vs-player">
+              <span class="arena-vs-avatar" id="btl-vs-player-avatar">?</span>
+              <strong id="btl-vs-player">Bạn</strong>
+              <span class="arena-vs-role">Người chơi</span>
+            </div>
+            <div class="arena-vs-mark" aria-hidden="true">VS</div>
+            <div class="arena-vs-side arena-vs-opp">
+              <span class="arena-vs-avatar" id="btl-vs-opp-avatar">CB</span>
+              <strong id="btl-vs-opp">Bot Chiến Binh</strong>
+              <span class="arena-vs-role" id="btl-vs-opp-role">Solo Bot · Trung bình</span>
+            </div>
+          </div>
+          <p class="arena-vs-meta" id="btl-vs-meta">Thời gian: 5 phút · Đề bài sẽ hiện khi trận đấu bắt đầu.</p>
+          <div class="arena-vs-rules">
+            <span class="cs-chip">Lời giải đúng &amp; qua hết test thắng</span>
+            <span class="cs-chip">Cùng đúng → nộp trước thắng</span>
+            <span class="cs-chip">Không hiển thị code đối thủ</span>
+          </div>
+          <div class="quiz-result-actions">
+            <div class="quiz-result-actions-group">
+              <button type="button" class="cs-btn cs-btn-primary" id="btl-ready">⚔ Sẵn sàng</button>
+              <button type="button" class="cs-btn cs-btn-ghost" id="btl-intro-back">← Về Đấu trường</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Màn thi đấu chia đôi -->
+      <div id="btl-arena" class="hidden">
+        <div class="arena-hud btl-hud">
+          <div class="arena-hud-left">
+            <span class="btl-side-label btl-label-you">BẠN</span>
+            <span class="btl-side-label btl-label-opp">ĐỐI THỦ</span>
+            <span class="cs-chip" id="btl-problem-chip">Đề bài</span>
+          </div>
+          <div class="btl-clock">
+            <span id="btl-clock">05:00</span>
+            <div class="btl-clock-track"><div class="btl-clock-fill" id="btl-clock-fill"></div></div>
+          </div>
+          <div class="arena-hud-right">
+            <button type="button" class="cs-btn cs-btn-sm cs-btn-ghost" id="btl-surrender">Đầu hàng</button>
+          </div>
+        </div>
+
+        <!-- Đề bài chung nằm ngang phía trên -->
+        <div class="cs-card btl-problem-top">
+          <div class="btl-problem-top-head">
+            <span class="cs-eyebrow">ĐỀ BÀI CHUNG</span>
+            <button type="button" class="cs-btn cs-btn-sm cs-btn-ghost btl-problem-toggle" id="btl-problem-toggle" aria-expanded="true">Thu gọn</button>
+          </div>
+          <div class="btl-problem" id="btl-problem"></div>
+        </div>
+
+        <!-- Tab chuyển đổi cho Mobile -->
+        <div class="btl-mobile-tabs" role="tablist" aria-label="Chuyển màn hình thi đấu">
+          <button type="button" class="btl-mobile-tab is-active" data-btl-tab="player" role="tab" aria-selected="true">CỦA TÔI</button>
+          <button type="button" class="btl-mobile-tab" data-btl-tab="opponent" role="tab" aria-selected="false">ĐỐI THỦ</button>
+        </div>
+
+        <div class="btl-split" id="btl-split" data-active-tab="player">
+          <!-- Nửa người chơi (50%) -->
+          <section class="cs-card btl-player">
+            <div class="btl-side-head">
+              <div class="btl-side-id">
+                <span class="user-avatar" id="btl-pl-avatar">?</span>
+                <div><b id="btl-pl-name">Bạn</b><span class="btl-side-sub">Người chơi · C++17</span></div>
+              </div>
+              <div class="btl-progress-box">
+                <span class="btl-progress-label" id="btl-player-progress-label">Tiến độ: 0/4 test</span>
+                <div class="quiz-progress-track"><div class="quiz-progress-fill" id="btl-player-progress-fill"></div></div>
+              </div>
+            </div>
+
+            <div class="arena-work-bar btl-editor-bar">
+              <span class="arena-file-name">main.cpp</span>
+              <div class="arena-work-actions">
+                <button type="button" class="cs-btn cs-btn-sm cs-btn-ghost" id="btl-reset">Làm lại</button>
+              </div>
+            </div>
+            <div class="arena-editor-shell btl-editor-shell">
+              <div id="btl-editor" class="arena-editor-host"></div>
+            </div>
+
+            <div class="btl-io-row">
+              <label class="btl-io-label" for="btl-stdin">Dữ liệu vào (stdin)</label>
+              <textarea id="btl-stdin" class="arena-stdin" spellcheck="false" rows="2" placeholder="Ví dụ: 5"></textarea>
+            </div>
+            <div class="btl-actions">
+              <button type="button" class="cs-btn" id="btl-run">▶ Chạy code</button>
+              <button type="button" class="cs-btn cs-btn-primary" id="btl-submit">✓ Nộp bài</button>
+            </div>
+            <div class="arena-test-output" id="btl-runout"></div>
+            <div class="arena-feedback hidden" id="btl-result"></div>
+          </section>
+
+          <!-- Nửa đối thủ (50%): Editor giả lập ẩn code -->
+          <aside class="cs-card btl-opponent" id="btl-opponent" aria-label="Thông tin đối thủ">
+            <div class="btl-side-head">
+              <div class="btl-side-id">
+                <span class="user-avatar btl-opp-avatar" id="btl-opp-avatar">CB</span>
+                <div><b id="btl-opp-name">Bot Chiến Binh</b><span class="btl-side-sub" id="btl-opp-level">Solo Bot · Trung bình</span></div>
+              </div>
+              <div class="btl-progress-box">
+                <span class="btl-progress-label" id="btl-opp-progress-label">Tiến độ: 0%</span>
+                <div class="quiz-progress-track"><div class="quiz-progress-fill btl-opp-fill" id="btl-opp-progress-fill"></div></div>
+              </div>
+            </div>
+
+            <div class="arena-work-bar btl-editor-bar btl-opp-editor-bar">
+              <span class="arena-file-name">🔒 CODE ĐÃ ĐƯỢC ẨN</span>
+              <span class="btl-opp-pill" id="btl-opp-status">Đang chuẩn bị…</span>
+            </div>
+
+            <div class="btl-mock-editor" id="btl-mock-editor" aria-label="Trình soạn thảo ẩn của đối thủ"></div>
+
+            <ul class="btl-opp-status-list btl-opp-status-compact">
+              <li><span class="btl-opp-k">Dòng hiện tại</span><b id="btl-opp-line">Dòng 0 / 0</b></li>
+              <li><span class="btl-opp-k">Trạng thái nộp</span><b id="btl-opp-run">Chưa chạy</b></li>
+              <li><span class="btl-opp-k">Kết quả</span><b id="btl-opp-done">Chưa xong</b></li>
+            </ul>
+            <div class="btl-opp-activity">
+              <div class="btl-opp-activity-title">Hoạt động</div>
+              <div id="btl-opp-activity">Đang vào trận…</div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- Đếm ngược 3-2-1 -->
+      <div class="arena-countdown hidden" id="btl-countdown" aria-live="assertive">
+        <div class="arena-countdown-box">
+          <div class="arena-countdown-num" id="btl-countdown-num">3</div>
+          <div class="arena-countdown-text">Chuẩn bị vào trận…</div>
+        </div>
+      </div>
+
+      <!-- Màn kết thúc trận -->
+      <div class="arena-end hidden" id="btl-end">
+        <div class="cs-card arena-end-card" id="btl-end-card">
+          <div class="arena-end-burst" aria-hidden="true"></div>
+          <div class="cs-eyebrow">KẾT THÚC TRẬN ĐẤU</div>
+          <h2 class="arena-end-title" id="btl-end-title">VICTORY!</h2>
+          <p class="arena-end-sub" id="btl-end-sub"></p>
+          <div class="arena-end-rewards" id="btl-end-rewards"></div>
+          <div class="arena-end-stats" id="btl-end-stats"></div>
+          <div class="quiz-result-actions">
+            <div class="quiz-result-actions-group">
+              <button type="button" class="cs-btn cs-btn-primary" id="btl-rematch">⚔ Đấu lại</button>
+              <button type="button" class="cs-btn cs-btn-ghost" id="btl-home">Trở về Đấu trường</button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
   <footer class="home-foot">
     <div class="wrap footer-inner">
-      <p><strong>CodeSkill</strong> — hệ thống hỗ trợ học Lập trình cơ bản cho sinh viên CSE122. Quiz Arena gồm 18 câu hỏi trắc nghiệm Python, JavaScript, C/C++, SQL &amp; Web; kỷ lục và XP lưu riêng theo tài khoản đang đăng nhập.</p>
-      <p class="foot-tags"><b>18 câu hỏi</b> · <b>Combo XP</b> · <b>50:50</b> · <b>Gợi ý</b> · <b>Xem lại lời giải</b></p>
+      <p><strong>CodeSkill</strong> — hệ thống hỗ trợ học Lập trình cơ bản cho sinh viên CSE122. Đấu trường C++ gồm 3 chế độ: Sinh tồn kiến thức, Thử thách lập trình và Đối đầu lập trình; kết quả chấm bằng biên dịch C++ thật và lưu riêng theo tài khoản đang đăng nhập.</p>
+      <p class="foot-tags"><b>Trắc nghiệm C++</b> · <b>Chấm code thật</b> · <b>Tìm lỗi &amp; Ghép code</b> · <b>Đối đầu Bot</b></p>
     </div>
   </footer>
 
@@ -296,7 +643,23 @@
   </div>
 
   <script src="assets/js/matrix.js"></script>
-  <script src="assets/js/quiz-data.js"></script>
+  <script src="assets/js/profile-sync.js"></script>
+  <script src="assets/js/codeskill-config.js"></script>
+  <script src="assets/js/arena/arena-config.js"></script>
+  <script src="assets/js/arena/bank-ch1.js"></script>
+  <script src="assets/js/arena/bank-ch2.js"></script>
+  <script src="assets/js/arena/bank-ch3.js"></script>
+  <script src="assets/js/arena/bank-ch4.js"></script>
+  <script src="assets/js/arena/bank-ch5.js"></script>
+  <script src="assets/js/arena/bank-ch6.js"></script>
+  <script src="assets/js/arena/coding-challenges-data.js"></script>
+  <script src="assets/js/arena/debugging-challenges-data.js"></script>
+  <script src="assets/js/arena/ordering-challenges-data.js"></script>
+  <script src="assets/js/baitap-cpp-data-part1.js"></script>
+  <script src="assets/js/baitap-cpp-data-part2.js"></script>
+  <script src="assets/js/arena/arena-core.js"></script>
+  <script src="assets/js/arena/arena-judge.js"></script>
+  <script src="assets/js/arena/arena-editor.js"></script>
   <script src="assets/js/quiz.js"></script>
 </body>
 </html>

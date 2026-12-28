@@ -1,30 +1,129 @@
 /* ==========================================================================
-   CODESKILL · CSE122 — Engine Ngân hàng Bài tập (Ưu tiên C++, kèm Java/Python)
-   Lưu trạng thái nộp bài + code nháp THEO TỪNG TÀI KHOẢN qua localStorage
+   CodeSkill · CSE122 — Engine Ngân hàng Bài tập & Chấm test trực tiếp
+   Lưu trạng thái nộp bài + code nháp theo tài khoản đang đăng nhập (localStorage)
    ========================================================================== */
 
 (() => {
-  const PROBLEMS = window.CODESKILL_BAITAP_DATA || [];
-  const USER_KEY = "codeskill_active_user_v1";
-  const SUB_PREFIX = "codeskill_submissions_cpp_v2_";
+  const session = window.AuthService && AuthService.getSession();
+  const USER = (session && session.user) ? session.user : { user_id: "guest", identity: "guest", name: "Khách", role: "guest" };
+  const IS_GUEST = !USER || USER.role === "guest" || !USER.user_id || USER.user_id === "guest";
+  const ROLE_LABELS = window.CSValidation ? CSValidation.ROLE_LABELS : {};
+  const RAW_CPP = window.CODESKILL_CPP_PROBLEMS || [];
+  const PROBLEMS = RAW_CPP.length
+    ? RAW_CPP.map((p, idx) => {
+        const allTests = Array.isArray(p.tests) ? p.tests : [];
+        const samples = allTests.filter((t) => t.sample).map((t) => ({
+          input: t.input || "",
+          output: t.output || "",
+          args: [t.input || ""],
+          expected: (t.output || "").trim(),
+          note: ""
+        }));
+        const hiddenTests = allTests.filter((t) => !t.sample).map((t) => ({
+          input: t.input || "",
+          output: t.output || "",
+          args: [t.input || ""],
+          expected: (t.output || "").trim()
+        }));
+        return {
+          id: p.id || `cpp_${idx + 1}`,
+          code: p.code || `CPP-${String(idx + 1).padStart(2, "0")}`,
+          title: p.title || "Bài tập C++",
+          difficulty: p.difficulty || "Dễ",
+          topic: p.topic || "Nhập xuất & Toán tử",
+          xp: p.xp || 20,
+          summary: p.summary || "",
+          statement: p.description || "",
+          story: p.description || p.summary || "Đọc dữ liệu đầu vào và in kết quả theo yêu cầu.",
+          input: p.input || "",
+          output: p.output || "",
+          constraints: p.constraints || [],
+          timeLimit: Number(p.time_limit || p.timeLimit || 1),
+          memoryLimit: Number(p.memory_limit || p.memoryLimit || 256),
+          hints: p.hints || [],
+          samples: samples.length ? samples : allTests.slice(0, 2).map((t) => ({ input: t.input || "", output: t.output || "", args: [t.input || ""], expected: (t.output || "").trim(), note: "" })),
+          hiddenTests,
+          rawTests: allTests,
+          starterJS: p.starter || "#include <iostream>\nusing namespace std;\n\nint main() {\n\n    return 0;\n}\n",
+          solutionJS: p.solution || "",
+          solutionPy: p.explanation || "Xem lời giải C++17 ở tab bên cạnh.",
+          fnName: "main"
+        };
+      })
+    : (window.CODESKILL_BAITAP_DATA || []);
+  const SUB_PREFIX = "codeskill_submissions_v2_";
+  const USER_KEY_PART = String(USER.user_id || USER.identity || "guest").trim().toLowerCase();
 
   const $ = (id) => document.getElementById(id);
 
-  function loadUser() {
-    try {
-      return JSON.parse(localStorage.getItem(USER_KEY)) || { name: "Phạm Thị Dung", role: "SINH VIÊN", initials: "PD" };
-    } catch (_) {
-      return { name: "Phạm Thị Dung", role: "SINH VIÊN", initials: "PD" };
-    }
+  /* ---------- Shell CodeSkill: header, đăng xuất, menu mobile, toast ---------- */
+  function initialsOf(name) {
+    const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return "?";
+    if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
+    return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
   }
 
-  function saveUser(u) {
-    localStorage.setItem(USER_KEY, JSON.stringify(u));
+  if ($("userName")) $("userName").textContent = USER.name;
+  if ($("userRole")) $("userRole").textContent = ROLE_LABELS[USER.role] || USER.role;
+  if ($("userInitials")) $("userInitials").textContent = initialsOf(USER.name);
+  if ($("userChip")) $("userChip").title = USER.identity + " · " + (ROLE_LABELS[USER.role] || USER.role);
+
+  if ($("logoutBtn")) {
+    $("logoutBtn").addEventListener("click", () => {
+      const go = () => window.location.replace("login.html");
+      if (window.AuthService) Promise.resolve(AuthService.logout()).then(go, go);
+      else go();
+    });
+  }
+
+  const headEl = $("homeHead");
+  function onHeadScroll() {
+    if (headEl) headEl.classList.toggle("scrolled", window.scrollY > 8);
+  }
+  onHeadScroll();
+  window.addEventListener("scroll", onHeadScroll, { passive: true });
+
+  const burgerEl = $("navBurger");
+  const navEl = $("homeNav");
+  if (burgerEl && navEl) {
+    burgerEl.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const open = !navEl.classList.contains("open");
+      navEl.classList.toggle("open", open);
+      burgerEl.setAttribute("aria-expanded", String(open));
+    });
+    document.addEventListener("click", (ev) => {
+      if (!navEl.classList.contains("open")) return;
+      if (ev.target.closest("#homeNav") || ev.target.closest("#navBurger")) return;
+      navEl.classList.remove("open");
+      burgerEl.setAttribute("aria-expanded", "false");
+    });
+  }
+
+  const toastEl = $("toast");
+  const toastText = $("toastText");
+  let toastTimer = 0;
+  let toastHideTimer = 0;
+  function toast(message, isError) {
+    if (!toastEl) return;
+    window.clearTimeout(toastTimer);
+    window.clearTimeout(toastHideTimer);
+    toastEl.classList.remove("is-leaving");
+    toastEl.classList.toggle("is-error", !!isError);
+    toastText.textContent = message;
+    toastEl.hidden = false;
+    toastTimer = window.setTimeout(() => {
+      toastEl.classList.add("is-leaving");
+      toastHideTimer = window.setTimeout(() => {
+        toastEl.hidden = true;
+        toastEl.classList.remove("is-leaving", "is-error");
+      }, 230);
+    }, 2600);
   }
 
   function getSubKey() {
-    const u = loadUser();
-    return SUB_PREFIX + u.name.toLowerCase().replace(/\s+/g, "_");
+    return SUB_PREFIX + USER_KEY_PART;
   }
 
   function loadSubs() {
@@ -44,6 +143,14 @@
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;");
+  }
+
+  function formatVal(v) {
+    return JSON.stringify(v);
+  }
+
+  function deepEqual(a, b) {
+    return JSON.stringify(a) === JSON.stringify(b);
   }
 
   function launchConfetti() {
@@ -87,40 +194,18 @@
   }
 
   const state = {
-    langFilter: "Tất cả",
     diffFilter: "Tất cả",
     topicFilter: "Tất cả",
     search: "",
     activeProblem: null,
     activeTab: "desc",   // desc | hints | solution
-    editorLang: "cpp",   // cpp | java | py
-    solLang: "cpp"       // cpp | java | py
+    editorLang: "js",    // js | py
+    solLang: "js"
   };
 
-  function getStarter(prob, lang) {
-    if (lang === "java") return prob.starterJava;
-    if (lang === "py") return prob.starterPY;
-    return prob.starterCPP;
-  }
-
-  function getSolution(prob, lang) {
-    if (lang === "java") return prob.solutionJava;
-    if (lang === "py") return prob.solutionPY;
-    return prob.solutionCPP;
-  }
-
-  function getLangLabel(lang) {
-    if (lang === "java") return "Java (Hiểu thêm)";
-    if (lang === "py") return "Python (Hiểu thêm)";
-    return "C++ (Trọng tâm)";
-  }
-
   function updateUserBadge() {
-    const u = loadUser();
-    $("nav-user-name").textContent = u.name;
-    $("nav-user-role").textContent = u.role;
-    $("nav-user-avatar").textContent = u.initials;
-    $("bt-account-label").textContent = `${u.name} (${u.role})`;
+    const roleLabel = ROLE_LABELS[USER.role] || USER.role;
+    $("bt-account-label").textContent = `${USER.name} (${roleLabel})`;
   }
 
   function updateSummaryStats() {
@@ -131,16 +216,15 @@
 
     $("stat-solved").textContent = `${solved.length}/${PROBLEMS.length}`;
     $("stat-xp").textContent = xp;
-    const cppCount = PROBLEMS.filter((p) => p.primaryLang === "C++").length;
-    $("bt-progress-text").textContent = `Tiến độ tài khoản: ${solved.length} / ${PROBLEMS.length} bài (${pct}%) · ${cppCount} bài C++ trọng tâm`;
+    $("bt-progress-text").textContent = `Tiến độ tài khoản: ${solved.length} / ${PROBLEMS.length} bài (${pct}%)`;
     $("bt-progress-fill").style.width = `${pct}%`;
   }
 
   function getStatusMeta(probId) {
     const rec = loadSubs()[probId];
     if (!rec || !rec.status) return { cls: "cs-status-todo", text: "CHƯA LÀM" };
-    if (rec.status === "done") return { cls: "cs-status-done", text: "✓ ĐÃ HOÀN THÀNH" };
-    return { cls: "cs-status-tried", text: "ĐANG LÀM" };
+    if (rec.status === "done") return { cls: "cs-status-done", text: "✓ ĐÃ ĐẠT" };
+    return { cls: "cs-status-tried", text: "ĐÃ THỬ" };
   }
 
   function diffClass(d) {
@@ -149,33 +233,22 @@
     return "cs-chip-medium";
   }
 
-  function primaryLangChip(p) {
-    if (p.primaryLang === "C++") {
-      return `<span class="cs-chip cs-chip-easy">C++ · ${escapeHtml(p.langNote)}</span>`;
-    }
-    if (p.primaryLang === "Java") {
-      return `<span class="cs-chip cs-chip-medium">Java · ${escapeHtml(p.langNote)}</span>`;
-    }
-    return `<span class="cs-chip cs-chip-lang">Python · ${escapeHtml(p.langNote)}</span>`;
-  }
-
   function renderGrid() {
     const grid = $("bt-grid");
     const q = state.search.trim().toLowerCase();
     const filtered = PROBLEMS.filter((p) => {
-      if (state.langFilter !== "Tất cả" && p.primaryLang !== state.langFilter) return false;
       if (state.diffFilter !== "Tất cả" && p.difficulty !== state.diffFilter) return false;
       if (state.topicFilter !== "Tất cả" && p.topic !== state.topicFilter) return false;
-      if (q && !(`${p.title} ${p.summary} ${p.topic} ${p.primaryLang}`.toLowerCase().includes(q))) return false;
+      if (q && !(`${p.title} ${p.summary} ${p.topic}`.toLowerCase().includes(q))) return false;
       return true;
     });
 
     if (!filtered.length) {
-      grid.innerHTML = `<div class="cs-card" style="grid-column:1/-1;text-align:center;color:var(--cs-text-muted);">Không tìm thấy bài tập khớp bộ lọc. Thử xóa bộ lọc nhé!</div>`;
+      grid.innerHTML = `<div class="cs-card bt-empty">Không tìm thấy bài tập khớp bộ lọc. Thử xóa bộ lọc nhé!</div>`;
       return;
     }
 
-    const cardHtml = (p) => {
+    grid.innerHTML = filtered.map((p) => {
       const st = getStatusMeta(p.id);
       return `
         <article class="cs-card cs-card-interactive bt-card" data-open-id="${p.id}">
@@ -190,45 +263,22 @@
             <p class="bt-desc">${escapeHtml(p.summary)}</p>
           </div>
           <div>
-            <div class="bt-tags" style="margin-bottom:12px;">
-              ${primaryLangChip(p)}
+            <div class="bt-tags bt-card-tags">
               <span class="cs-chip">${p.samples.length} test mẫu</span>
               <span class="cs-chip">+${p.xp} XP</span>
+              <span class="cs-chip cs-chip-lang">JS / Python</span>
             </div>
             <div class="bt-card-foot">
               <span class="cs-status ${st.cls}">${st.text}</span>
-              <span style="font-size:13px;font-weight:700;color:var(--cs-neon);">Mở bài →</span>
+              <span class="bt-open">Mở bài →</span>
             </div>
           </div>
         </article>
       `;
-    };
-
-    const cppList = filtered.filter((p) => p.primaryLang === "C++");
-    const javaList = filtered.filter((p) => p.primaryLang === "Java");
-    const pyList = filtered.filter((p) => p.primaryLang === "Python");
-
-    if (state.langFilter === "Tất cả") {
-      let html = "";
-      if (cppList.length) {
-        html += `<div style="grid-column:1/-1;margin:4px 0 -4px;"><span class="cs-eyebrow" style="margin:0;">PHẦN 1 · TRỌNG TÂM C++ (${cppList.length} BÀI · TỪ DỄ ĐẾN KHÓ)</span></div>` +
-          cppList.map(cardHtml).join("");
-      }
-      if (javaList.length) {
-        html += `<div style="grid-column:1/-1;margin:16px 0 -4px;"><span class="cs-eyebrow" style="margin:0;color:var(--cs-amber);">PHẦN 2 · MỞ RỘNG JAVA (${javaList.length} BÀI · TỪ DỄ ĐẾN KHÓ)</span></div>` +
-          javaList.map(cardHtml).join("");
-      }
-      if (pyList.length) {
-        html += `<div style="grid-column:1/-1;margin:16px 0 -4px;"><span class="cs-eyebrow" style="margin:0;color:var(--cs-info);">PHẦN 3 · MỞ RỘNG PYTHON (${pyList.length} BÀI · TỪ DỄ ĐẾN KHÓ)</span></div>` +
-          pyList.map(cardHtml).join("");
-      }
-      grid.innerHTML = html;
-    } else {
-      grid.innerHTML = filtered.map(cardHtml).join("");
-    }
+    }).join("");
 
     grid.querySelectorAll("[data-open-id]").forEach((el) => {
-      el.addEventListener("click", () => openProblem(Number(el.dataset.openId)));
+      el.addEventListener("click", () => openProblem(el.dataset.openId));
     });
   }
 
@@ -237,34 +287,17 @@
     $("bt-gutter").textContent = Array.from({ length: Math.max(1, lines) }, (_, i) => i + 1).join("\n");
   }
 
-  function syncEditorButtons() {
-    ["cpp", "java", "py"].forEach((lang) => {
-      const btn = $(`btn-lang-${lang}`);
-      if (btn) btn.classList.toggle("active", state.editorLang === lang);
-    });
-    const note = $("ws-lang-note");
-    if (state.editorLang === "cpp") {
-      note.textContent = "C++ (Ngôn ngữ chính) · Web tĩnh kiểm tra cú pháp cơ bản & hiển thị bộ test để đối chiếu";
-    } else if (state.editorLang === "java") {
-      note.textContent = "Java (Hiểu thêm) · Tham khảo cú pháp OOP / Collections so sánh với C++";
-    } else {
-      note.textContent = "Python (Hiểu thêm) · Tham khảo cách viết ngắn gọn so sánh với C++";
-    }
-  }
-
   function openProblem(id) {
     const prob = PROBLEMS.find((p) => p.id === id);
     if (!prob) return;
     state.activeProblem = prob;
     state.activeTab = "desc";
-    // Luôn ưu tiên mở C++ trước (chỉ gợi ý tab ngôn ngữ tương ứng nếu user bấm vào bài Java/Python)
-    state.editorLang = "cpp";
-    state.solLang = "cpp";
+    state.editorLang = "js";
 
     $("view-list").classList.add("hidden");
     $("view-workspace").classList.remove("hidden");
 
-    $("ws-code").textContent = `${prob.code} · ${prob.topic} · ${prob.primaryLang} (${prob.langNote})`;
+    $("ws-code").textContent = `${prob.code} · ${prob.topic}`;
     $("ws-title").textContent = prob.title;
     $("ws-xp").textContent = `+${prob.xp} XP`;
     const dEl = $("ws-diff");
@@ -273,13 +306,18 @@
 
     updateWorkspaceStatusBadge();
     renderLeftTab();
-    syncEditorButtons();
+
+    $("btn-lang-js").classList.add("active");
+    $("btn-lang-py").classList.remove("active");
+    $("ws-lang-note").textContent = "Biên dịch & chấm trực tiếp bằng g++ (C++17) qua máy chủ cục bộ";
+    $("btn-run-sample").disabled = false;
+    $("btn-submit").disabled = false;
 
     const subs = loadSubs();
-    const draft = subs[prob.id]?.drafts?.cpp;
-    $("bt-code-input").value = draft !== undefined ? draft : getStarter(prob, "cpp");
+    const draft = subs[prob.id]?.draftJS;
+    $("bt-code-input").value = draft !== undefined ? draft : prob.starterJS;
     updateLineNumbers();
-    $("bt-results").innerHTML = `<div style="font-size:13px;color:var(--cs-text-dim);padding:6px 2px;">Viết lời giải <strong>C++</strong> ở khung trên (hoặc xem tab <strong>Java / Python</strong> để hiểu thêm), rồi nhấn <strong>Kiểm tra test mẫu</strong> hoặc <strong>Nộp bài</strong>.</div>`;
+    $("bt-results").innerHTML = `<div class="bt-results-hint">Nhấn <strong>Chạy test mẫu</strong> để kiểm tra nhanh, hoặc <strong>Nộp bài</strong> để chấm toàn bộ test mẫu + test ẩn.</div>`;
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -302,190 +340,268 @@
     const box = $("ws-tab-content");
     if (state.activeTab === "desc") {
       box.innerHTML = `
-        <p style="margin-top:0;color:var(--cs-text);font-size:14.5px;">${escapeHtml(p.story).replace(/`([^`]+)`/g, '<code style="color:var(--cs-neon);font-family:var(--cs-mono);font-size:13px;">$1</code>')}</p>
-        <h4 style="font-family:var(--cs-mono);font-size:12px;color:var(--cs-emerald);text-transform:uppercase;margin:16px 0 8px;">Ràng buộc</h4>
-        <ul style="margin:0 0 16px;padding-left:18px;color:var(--cs-text-muted);font-size:13.5px;">
-          ${p.constraints.map((c) => `<li>${escapeHtml(c).replace(/`([^`]+)`/g, '<code style="color:var(--cs-info);">$1</code>')}</li>`).join("")}
+        <p class="bt-story">${escapeHtml(p.story).replace(/`([^`]+)`/g, '<code class="bt-code">$1</code>').replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")}</p>
+        <h4 class="bt-h4">Ràng buộc</h4>
+        <ul class="bt-constraints">
+          ${p.constraints.map((c) => `<li>${escapeHtml(c).replace(/`([^`]+)`/g, '<code class="bt-code">$1</code>')}</li>`).join("")}
         </ul>
-        <h4 style="font-family:var(--cs-mono);font-size:12px;color:var(--cs-emerald);text-transform:uppercase;margin:16px 0 8px;">Bộ test mẫu (Input / Output)</h4>
+        <p class="bt-resource-limits">C++17 / Python 3 · Time limit: ${p.timeLimit}s · Memory limit: ${p.memoryLimit} MB</p>
+        <h4 class="bt-h4">Bộ test mẫu</h4>
         ${p.samples.map((s, idx) => `
           <div class="bt-sample-card">
             <div class="bt-sample-row">
-              <span style="color:var(--cs-text-dim);">Test mẫu #${idx + 1}</span>
-              <span style="color:var(--cs-amber);font-size:11px;">${escapeHtml(s.note || "")}</span>
+              <span class="bt-sample-label">Test mẫu #${idx + 1}</span>
+              <span class="bt-sample-note">${escapeHtml(s.note || "")}</span>
             </div>
-            <div><span style="color:var(--cs-text-muted);">Input:</span><pre style="margin:4px 0 6px;white-space:pre-wrap;color:#e4ffe9;">${escapeHtml(s.input)}</pre></div>
-            <div><span style="color:var(--cs-text-muted);">Output:</span> <strong style="color:var(--cs-neon);">${escapeHtml(s.expected)}</strong></div>
+            <div><span class="bt-sample-key">Input:</span><pre class="bt-sample-value">${escapeHtml(s.input)}</pre></div>
+            <div><span class="bt-sample-key">Output:</span><pre class="bt-sample-value bt-sample-out">${escapeHtml(s.output)}</pre></div>
           </div>
         `).join("")}
       `;
     } else if (state.activeTab === "hints") {
       box.innerHTML = `
-        <p style="margin-top:0;color:var(--cs-text-muted);font-size:13.5px;">Bí ý tưởng? Mở từng gợi ý để giữ trọn cảm giác tự giải được bài:</p>
+        <p class="bt-hints-intro">Bí ý tưởng? Mở từng gợi ý để giữ trọn cảm giác tự giải được bài:</p>
         ${p.hints.map((h, i) => `
-          <details class="bt-sample-card" style="cursor:pointer;">
-            <summary style="color:var(--cs-amber);font-weight:700;">💡 Gợi ý bước ${i + 1}</summary>
-            <div style="margin-top:8px;color:var(--cs-text);font-family:var(--cs-sans);font-size:13.5px;">
-              ${escapeHtml(h).replace(/`([^`]+)`/g, '<code style="color:var(--cs-neon);font-family:var(--cs-mono);">$1</code>')}
+          <details class="bt-sample-card bt-hint">
+            <summary class="bt-hint-summary">💡 Gợi ý bước ${i + 1}</summary>
+            <div class="bt-hint-body">
+              ${escapeHtml(h).replace(/`([^`]+)`/g, '<code class="bt-code">$1</code>')}
             </div>
           </details>
         `).join("")}
       `;
     } else {
-      const solCode = getSolution(p, state.solLang);
+      const solCode = state.solLang === "js" ? p.solutionJS : (p.solutionPy || p.solutionPY || "");
       box.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <div class="bt-sol-head">
           <div class="cs-filter-group">
-            <button class="cs-pill-btn ${state.solLang === "cpp" ? "active" : ""}" id="sol-cpp">C++ (Chính)</button>
-            <button class="cs-pill-btn ${state.solLang === "java" ? "active" : ""}" id="sol-java">Java</button>
-            <button class="cs-pill-btn ${state.solLang === "py" ? "active" : ""}" id="sol-py">Python</button>
+            <button class="cs-pill-btn ${state.solLang === "js" ? "active" : ""}" id="sol-js">Code C++17</button>
+            <button class="cs-pill-btn ${state.solLang === "py" ? "active" : ""}" id="sol-py">Giải thích</button>
           </div>
           <button class="cs-btn cs-btn-sm cs-btn-ghost" id="btn-copy-sol">Sao chép</button>
         </div>
-        <pre class="cs-code-box" style="margin:0;">${escapeHtml(solCode)}</pre>
-        <p style="font-size:12.5px;color:var(--cs-text-dim);margin-top:10px;">Mẹo học nhanh: Nắm chắc bản <strong>C++</strong> trước, sau đó lướt qua bản <strong>Java</strong> và <strong>Python</strong> để hiểu cách tư duy đa ngôn ngữ.</p>
+        <pre class="cs-code-box bt-sol-pre">${escapeHtml(solCode)}</pre>
+        <p class="bt-sol-note">Mẹo: Hãy đọc hiểu luồng xử lý rồi tự gõ lại thay vì chỉ copy — bạn sẽ nhớ lâu gấp 3 lần!</p>
       `;
-      $("sol-cpp").addEventListener("click", () => { state.solLang = "cpp"; renderLeftTab(); });
-      $("sol-java").addEventListener("click", () => { state.solLang = "java"; renderLeftTab(); });
+      $("sol-js").addEventListener("click", () => { state.solLang = "js"; renderLeftTab(); });
       $("sol-py").addEventListener("click", () => { state.solLang = "py"; renderLeftTab(); });
       $("btn-copy-sol").addEventListener("click", () => {
-        navigator.clipboard?.writeText(solCode);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(solCode).then(
+            () => toast("Đã sao chép lời giải vào clipboard."),
+            () => toast("Trình duyệt không cho phép sao chép tự động.", true)
+          );
+        } else {
+          toast("Trình duyệt không hỗ trợ sao chép tự động.", true);
+        }
         $("btn-copy-sol").textContent = "✓ Đã chép";
         setTimeout(() => { if ($("btn-copy-sol")) $("btn-copy-sol").textContent = "Sao chép"; }, 1400);
       });
     }
   }
 
-  function saveDraft(probId, lang, code) {
-    const subs = loadSubs();
-    subs[probId] = subs[probId] || {};
-    subs[probId].drafts = subs[probId].drafts || {};
-    subs[probId].drafts[lang] = code;
-    saveSubs(subs);
-  }
-
-  function checkCodeStructure(code, lang, prob) {
-    const issues = [];
-    const trimmed = code.trim();
-    const starter = getStarter(prob, lang).trim();
-
-    if (!trimmed) {
-      issues.push("Khung code đang trống.");
-      return issues;
-    }
-
-    if (lang === "cpp" || lang === "java") {
-      const open = (code.match(/\{/g) || []).length;
-      const close = (code.match(/\}/g) || []).length;
-      if (open !== close) {
-        issues.push(`Cặp dấu ngoặc nhọn { } chưa cân bằng (mở: ${open}, đóng: ${close}).`);
-      }
-      if (lang === "cpp" && !code.includes("#include")) {
-        issues.push("Thiếu `#include` ở đầu file C++.");
-      }
-      if (lang === "cpp" && !code.includes("main(") && !code.includes("main (")) {
-        issues.push("Chưa có hàm `main()` để chạy chương trình C++.");
-      }
-    }
-
-    if (trimmed === starter) {
-      issues.push("Bạn chưa chỉnh sửa code mẫu — hãy viết lời giải của bạn trước khi nộp nhé!");
-    }
-    return issues;
-  }
-
-  function runCheck(isSubmit) {
+  function runTests(includeHidden) {
     const p = state.activeProblem;
-    if (!p) return;
+    if (!p || state.editorLang !== "js") return;
     const code = $("bt-code-input").value;
-    saveDraft(p.id, state.editorLang, code);
 
-    const issues = checkCodeStructure(code, state.editorLang, p);
-    const tests = isSubmit ? [...p.samples, ...p.hiddenTests] : p.samples;
+    // Auto-save draft scoped to current account/guest
+    const subs = loadSubs();
+    subs[p.id] = subs[p.id] || {};
+    subs[p.id].draftJS = code;
+    saveSubs(subs);
 
-    if (issues.length) {
+    if (includeHidden && IS_GUEST) {
+      if (window.CSDraftVault) {
+        window.CSDraftVault.stashPendingReturn("assignment", p.id, code);
+      }
+      toast("Vui lòng đăng nhập để nộp bài và lưu điểm XP (code của bạn đã được giữ nguyên).", true);
       $("bt-results").innerHTML = `
         <div class="bt-test-row fail">
-          <div class="bt-test-head"><span style="color:var(--cs-amber);">⚠ Cần kiểm tra lại (${getLangLabel(state.editorLang)})</span></div>
-          ${issues.map((m) => `<div>• ${escapeHtml(m)}</div>`).join("")}
+          <div class="bt-test-head"><span class="bt-test-status is-fail">Yêu cầu đăng nhập để nộp bài</span></div>
+          <p style="margin:6px 0 10px;">Khách có thể chạy thử test mẫu, nhưng cần đăng nhập tài khoản Sinh viên/Giảng viên để nộp bài chấm test ẩn và lưu XP. Code của bạn đã được bảo toàn.</p>
+          <button type="button" class="cs-btn cs-btn-primary cs-btn-sm" id="btLoginToSubmit">Đăng nhập &amp; tiếp tục nộp bài →</button>
         </div>
       `;
-      if (isSubmit) {
-        const subs = loadSubs();
-        if (subs[p.id]?.status !== "done") {
-          subs[p.id] = subs[p.id] || {};
-          subs[p.id].status = "tried";
-          saveSubs(subs);
-          updateWorkspaceStatusBadge();
-        }
+      if ($("btLoginToSubmit")) {
+        $("btLoginToSubmit").addEventListener("click", () => {
+          if (window.CSDraftVault) window.CSDraftVault.stashPendingReturn("assignment", p.id, $("bt-code-input").value);
+          if (window.AuthService) AuthService.redirectToLogin("bai-tap.html");
+          else window.location.href = "login.html?next=bai-tap.html";
+        });
       }
       return;
     }
 
-    const rows = tests.map((t, i) => {
-      const isHidden = i >= p.samples.length;
-      return `
-        <div class="bt-test-row pass">
-          <div class="bt-test-head">
-            <span style="color:var(--cs-neon);">
-              ${isHidden ? `Test kiểm tra #${i - p.samples.length + 1}` : `Test mẫu #${i + 1}`}
-            </span>
-            <span style="color:var(--cs-emerald);font-weight:400;">Đối chiếu thủ công</span>
-          </div>
-          <div><span style="color:var(--cs-text-dim);">Input:</span> <code>${escapeHtml(t.input.replace(/\n/g, " | "))}</code></div>
-          <div><span style="color:var(--cs-text-dim);">Output mong đợi:</span> <strong style="color:var(--cs-neon);">${escapeHtml(t.expected)}</strong></div>
+    const tests = p.samples.map((t) => ({ ...t, isHidden: false }));
+    if (!window.ArenaJudge || typeof window.ArenaJudge.judge !== "function") {
+      $("bt-results").innerHTML = `
+        <div class="bt-test-row fail">
+          <div class="bt-test-head"><span class="bt-test-status is-fail">Chưa sẵn sàng máy chấm C++</span></div>
+          <div>Không tìm thấy <code>ArenaJudge</code>. Hãy khởi động server biên dịch g++ (<code>server/server.py</code>) để chấm bài thật.</div>
         </div>
       `;
-    });
-
-    const header = isSubmit
-      ? `<div class="bt-test-row pass" style="font-family:var(--cs-sans);">
-          <strong style="color:var(--cs-neon);">
-            🎉 Đã lưu bài nộp ${escapeHtml(getLangLabel(state.editorLang))}! (+${p.xp} XP)
-          </strong>
-          <div style="font-size:12.5px;color:var(--cs-text-muted);margin-top:3px;">
-            Cấu trúc code hợp lệ. Vì GitHub Pages là web tĩnh (không chạy trình biên dịch <code>g++</code> / <code>javac</code>), bạn có thể đối chiếu với các bộ test bên dưới hoặc mở tab <strong>Lời giải tham khảo</strong> để so chéo.
-          </div>
-        </div>`
-      : `<div style="font-size:12.5px;color:var(--cs-text-muted);margin-bottom:4px;">✓ Cấu trúc code ổn! Dùng các bộ test mẫu dưới đây để kiểm tra lại logic (hoặc chạy với g++ / Dev-C++ / VS Code):</div>`;
-
-    $("bt-results").innerHTML = header + rows.join("");
-
-    if (isSubmit) {
-      const subs = loadSubs();
-      subs[p.id] = subs[p.id] || {};
-      subs[p.id].status = "done";
-      saveSubs(subs);
-      updateWorkspaceStatusBadge();
-      updateSummaryStats();
-      launchConfetti();
+      return;
     }
+
+    $("bt-results").innerHTML = `<div class="bt-quick-summary">Đang biên dịch &amp; chấm C++17 (${tests.length} test)…</div>`;
+    $("btn-run-sample").disabled = true;
+    $("btn-submit").disabled = true;
+
+    window.ArenaJudge.judge(code, tests, { problemId: p.id, problemXp: p.xp, scope: 'assignment', includeHidden: !!includeHidden, matchMode: 'token_trim' }).then((res) => {
+      $("btn-run-sample").disabled = false;
+      $("btn-submit").disabled = false;
+      res = res || {};
+
+      if (res.verdict === "compilation_error") {
+        $("bt-results").innerHTML = `
+          <div class="bt-test-row fail">
+            <div class="bt-test-head"><span class="bt-test-status is-fail">Lỗi biên dịch C++</span></div>
+            <pre class="bt-runtime-err" style="white-space:pre-wrap;margin:6px 0 0">${escapeHtml(res.compileOutput || res.message || "Không biên dịch được.")}</pre>
+          </div>
+        `;
+        return;
+      }
+
+      if (res.verdict === "unavailable" || res.verdict === "error") {
+        const hint = (window.CODESKILL_CONFIG && typeof window.CODESKILL_CONFIG.backendHint === "function")
+          ? window.CODESKILL_CONFIG.backendHint()
+          : "Hãy kiểm tra backend server/server.py đang chạy.";
+        $("bt-results").innerHTML = `
+          <div class="bt-test-row fail">
+            <div class="bt-test-head"><span class="bt-test-status is-fail">Không kết nối được máy chấm g++</span></div>
+            <div>${escapeHtml(res.message || hint)}</div>
+          </div>
+        `;
+        return;
+      }
+
+      const testResults = res.tests || [];
+      let passed = 0;
+      const rows = testResults.map((tr, i) => {
+        const isHidden = i >= p.samples.length;
+        const ok = !!tr.passed;
+        if (ok) passed += 1;
+        const t = tests[i] || {};
+        const rcMeta = tr.exitCode !== undefined && tr.exitCode !== null ? ` · exit ${tr.exitCode}` : "";
+        return `
+          <div class="bt-test-row ${ok ? "pass" : "fail"}">
+            <div class="bt-test-head">
+              <span class="bt-test-status ${ok ? "is-pass" : "is-fail"}">
+                ${ok ? "✓ PASS" : "✕ FAIL"} · ${isHidden ? `Test ẩn #${i - p.samples.length + 1}` : `Test mẫu #${i + 1}`}
+              </span>
+              <span class="bt-test-time">${tr.runMs || 0} ms${rcMeta}</span>
+            </div>
+            ${isHidden
+              ? `<div class="bt-test-note">${ok ? "Đã vượt qua test ẩn." : "Test ẩn chưa đạt."}</div>`
+              : tr.status === "runtime_error" || tr.status === "time_limit_exceeded"
+              ? `
+                  <div class="bt-runtime-err">${escapeHtml(tr.status === "time_limit_exceeded" ? "Chạy quá thời gian (TLE)" : "Lỗi khi chạy (Runtime Error)")}</div>
+                  ${tr.stdout ? `<div><span class="bt-test-line">stdout:</span> <pre class="bt-runtime-err" style="display:inline;margin:0">${escapeHtml(tr.stdout)}</pre></div>` : ""}
+                  ${tr.stderr || tr.message ? `<div><span class="bt-test-line">stderr:</span> <strong class="bt-test-actual is-fail">${escapeHtml(tr.stderr || tr.message)}</strong></div>` : ""}
+                `
+              : `
+                  <div><span class="bt-test-line">Mong đợi:</span> ${escapeHtml((t.output || t.expected || "").trim())}</div>
+                  <div><span class="bt-test-line">Thực tế (stdout):</span> <strong class="bt-test-actual ${ok ? "is-pass" : "is-fail"}">${escapeHtml((tr.stdout || "").trim() || "(trống)")}</strong></div>
+                  ${tr.stderr ? `<div><span class="bt-test-line">stderr:</span> <span class="bt-runtime-err">${escapeHtml(tr.stderr.trim())}</span></div>` : ""}
+                `
+            }
+          </div>
+        `;
+      });
+
+      const totalCount = Number(res.total) || tests.length;
+      const allPassed = passed === totalCount && totalCount > 0;
+      const header = includeHidden
+        ? `<div class="bt-test-row bt-summary-row ${allPassed ? "pass" : "fail"}">
+            <strong class="bt-summary-text ${allPassed ? "is-pass" : "is-fail"}">
+            ${allPassed ? `🎉 XUẤT SẮC! Đạt ${passed}/${totalCount} test — Nhận +${p.xp} XP!` : `Đạt ${passed}/${totalCount} test. Kiểm tra lại các case lỗi bên dưới nhé!`}
+            </strong>
+          </div>`
+        : `<div class="bt-quick-summary">Kết quả chạy thử test mẫu: <strong>${passed}/${totalCount}</strong></div>`;
+
+      $("bt-results").innerHTML = header + rows.join("");
+
+      if (includeHidden) {
+        const s2 = loadSubs();
+        s2[p.id] = s2[p.id] || {};
+        s2[p.id].submissions = Array.isArray(s2[p.id].submissions) ? s2[p.id].submissions : [];
+        s2[p.id].submissions.unshift({
+          submission_id: res.submission_id || `local-${Date.now()}`,
+          problemId: p.id,
+          language: 'cpp',
+          code,
+          status: res.overallStatus || res.verdict || 'error',
+          score: Number.isFinite(Number(res.score)) ? Number(res.score) : (totalCount ? 100 * passed / totalCount : 0),
+          passedCount: passed,
+          totalCount,
+          createdAt: res.createdAt || Date.now()
+        });
+        s2[p.id].submissions = s2[p.id].submissions.slice(0, 50);
+        if (allPassed) {
+          s2[p.id].status = "done";
+          launchConfetti();
+        } else if (s2[p.id].status !== "done") {
+          s2[p.id].status = "tried";
+        }
+        saveSubs(s2);
+        updateWorkspaceStatusBadge();
+        updateSummaryStats();
+      }
+    });
   }
 
-  function switchEditorLang(lang) {
-    if (!state.activeProblem) return;
-    // lưu nháp ngôn ngữ cũ trước khi chuyển
-    saveDraft(state.activeProblem.id, state.editorLang, $("bt-code-input").value);
-    state.editorLang = lang;
-    syncEditorButtons();
-    const draft = loadSubs()[state.activeProblem.id]?.drafts?.[lang];
-    $("bt-code-input").value = draft !== undefined ? draft : getStarter(state.activeProblem, lang);
-    updateLineNumbers();
+  function syncProgressFromBackend() {
+    if (IS_GUEST) return Promise.resolve();
+    return fetch("/api/progress/me", { cache: "no-store", credentials: "same-origin" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data || !data.ok) return;
+        const subs = loadSubs();
+        const serverSubs = Array.isArray(data.submissions) ? data.submissions : [];
+        const solvedSet = new Set((data.progress && data.progress.solvedIds) || []);
+        serverSubs.forEach((row) => {
+          if (row.scope !== "assignment" || !row.problem_id) return;
+          subs[row.problem_id] = subs[row.problem_id] || {};
+          if (row.status === "AC" || solvedSet.has(row.problem_id)) {
+            subs[row.problem_id].status = "done";
+          } else if (subs[row.problem_id].status !== "done") {
+            subs[row.problem_id].status = "tried";
+          }
+        });
+        saveSubs(subs);
+        updateSummaryStats();
+        renderGrid();
+      })
+      .catch(() => {});
   }
 
   function init() {
+    window.CSBeforeLoginStash = () => {
+      if (state.activeProblem && state.editorLang === "js" && window.CSDraftVault) {
+        window.CSDraftVault.stashPendingReturn("assignment", state.activeProblem.id, $("bt-code-input").value);
+      }
+    };
+
     updateUserBadge();
     updateSummaryStats();
     renderGrid();
 
-    // Language filters
-    document.querySelectorAll("[data-lang-filter]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.langFilter = btn.dataset.langFilter;
-        document.querySelectorAll("[data-lang-filter]").forEach((b) => b.classList.toggle("active", b === btn));
-        renderGrid();
-      });
-    });
+    const pending = window.CSDraftVault && window.CSDraftVault.consumePendingReturn("assignment");
+    if (pending && pending.problemId) {
+      openProblem(pending.problemId);
+      if (typeof pending.code === "string") {
+        $("bt-code-input").value = pending.code;
+        updateLineNumbers();
+        const subs = loadSubs();
+        subs[pending.problemId] = subs[pending.problemId] || {};
+        subs[pending.problemId].draftJS = pending.code;
+        saveSubs(subs);
+        toast("Đã khôi phục bài code bạn đang viết trước khi đăng nhập.");
+      }
+    }
+
+    syncProgressFromBackend();
 
     // Difficulty filters
     document.querySelectorAll("[data-diff]").forEach((btn) => {
@@ -510,6 +626,7 @@
       renderGrid();
     });
 
+    // Back to list
     $("btn-back-list").addEventListener("click", () => {
       $("view-workspace").classList.add("hidden");
       $("view-list").classList.remove("hidden");
@@ -517,6 +634,7 @@
       renderGrid();
     });
 
+    // Left tabs
     document.querySelectorAll("[data-ws-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.activeTab = btn.dataset.wsTab;
@@ -524,44 +642,50 @@
       });
     });
 
-    $("btn-lang-cpp").addEventListener("click", () => switchEditorLang("cpp"));
-    $("btn-lang-java").addEventListener("click", () => switchEditorLang("java"));
-    $("btn-lang-py").addEventListener("click", () => switchEditorLang("py"));
+    // Editor language switch
+    $("btn-lang-js").addEventListener("click", () => {
+      if (!state.activeProblem) return;
+      state.editorLang = "js";
+      $("btn-lang-js").classList.add("active");
+      $("btn-lang-py").classList.remove("active");
+      $("ws-lang-note").textContent = "Biên dịch & chấm trực tiếp bằng g++ (C++17) qua máy chủ cục bộ";
+      $("btn-run-sample").disabled = false;
+      $("btn-submit").disabled = false;
+      const draft = loadSubs()[state.activeProblem.id]?.draftJS;
+      $("bt-code-input").value = draft !== undefined ? draft : state.activeProblem.starterJS;
+      updateLineNumbers();
+    });
+
+    $("btn-lang-py").addEventListener("click", () => {
+      if (!state.activeProblem) return;
+      state.editorLang = "py";
+      $("btn-lang-py").classList.add("active");
+      $("btn-lang-js").classList.remove("active");
+      $("ws-lang-note").textContent = "Ghi chú thuật toán C++ (chuyển sang tab C++17 để biên dịch & chấm bài)";
+      $("btn-run-sample").disabled = true;
+      $("btn-submit").disabled = true;
+      $("bt-code-input").value = state.activeProblem.starterPY;
+      updateLineNumbers();
+    });
 
     $("bt-code-input").addEventListener("input", () => {
       updateLineNumbers();
-      if (state.activeProblem) {
-        saveDraft(state.activeProblem.id, state.editorLang, $("bt-code-input").value);
+      if (state.activeProblem && state.editorLang === "js") {
+        const subs = loadSubs();
+        subs[state.activeProblem.id] = subs[state.activeProblem.id] || {};
+        subs[state.activeProblem.id].draftJS = $("bt-code-input").value;
+        saveSubs(subs);
       }
     });
 
     $("btn-reset-code").addEventListener("click", () => {
       if (!state.activeProblem) return;
-      $("bt-code-input").value = getStarter(state.activeProblem, state.editorLang);
+      $("bt-code-input").value = state.editorLang === "js" ? state.activeProblem.starterJS : state.activeProblem.starterPY;
       updateLineNumbers();
     });
 
-    $("btn-run-sample").addEventListener("click", () => runCheck(false));
-    $("btn-submit").addEventListener("click", () => runCheck(true));
-
-    // Switch demo account modal
-    $("btn-open-account").addEventListener("click", () => {
-      $("account-modal").classList.remove("hidden");
-    });
-    $("btn-close-account").addEventListener("click", () => {
-      $("account-modal").classList.add("hidden");
-    });
-    document.querySelectorAll("[data-demo-user]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const [name, role, initials] = btn.dataset.demoUser.split("|");
-        saveUser({ name, role, initials });
-        updateUserBadge();
-        updateSummaryStats();
-        renderGrid();
-        if (state.activeProblem) openProblem(state.activeProblem.id);
-        $("account-modal").classList.add("hidden");
-      });
-    });
+    $("btn-run-sample").addEventListener("click", () => runTests(false));
+    $("btn-submit").addEventListener("click", () => runTests(true));
   }
 
   document.addEventListener("DOMContentLoaded", init);

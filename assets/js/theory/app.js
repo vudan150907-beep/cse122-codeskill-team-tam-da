@@ -8,16 +8,11 @@
   'use strict';
 
   var session = window.AuthService && AuthService.getSession();
-  if (!session || !session.user) {
-    window.location.replace('login.html');
-    return;
-  }
-
-  var user = session.user;
+  var user = (session && session.user) ? session.user : { user_id: 'guest', identity: 'guest', name: 'Khách', role: 'guest' };
   var ROLE_LABELS = window.CSValidation && CSValidation.ROLE_LABELS ? CSValidation.ROLE_LABELS : {};
   var CHAPTERS = window.THEORY_CHAPTERS || [];
   var STORE_KEY = 'baitaplon.codeskill.theory.v1';
-  var USER_KEY = String(user.identity || user.name || 'anonymous');
+  var USER_KEY = String(user.user_id || user.identity || 'guest');
 
   var mainEl = document.getElementById('thMain');
   var toast = document.getElementById('toast');
@@ -337,8 +332,9 @@
   var logoutBtn = document.getElementById('logoutBtn');
   if (logoutBtn) {
     logoutBtn.addEventListener('click', function () {
-      AuthService.logout();
-      window.location.replace('login.html');
+      var go = function () { window.location.replace('login.html'); };
+      if (window.AuthService) Promise.resolve(AuthService.logout()).then(go, go);
+      else go();
     });
   }
 

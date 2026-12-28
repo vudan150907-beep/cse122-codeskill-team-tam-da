@@ -1,0 +1,37 @@
+# Biên dịch & file thực thi tạm
+*.exe
+*.out
+*.o
+*.obj
+
+# Python cache & môi trường
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+
+# Log & thư mục tạm
+*.log
+logs/
+tmp/
+
+# Cơ sở dữ liệu cá nhân, bản sao lưu & file upload runtime
+server/*.db
+server/*.db-wal
+server/*.db-shm
+server/*.db-journal
+server/backups/
+server/uploads/
+server/arena_history.json
+
+# Test case ẩn (không đẩy bí mật đề chấm lên repo public)
+server/judge_cases.json
+
+# Biến môi trường & IDE cục bộ
+.env
+.env.*
+.vscode/
+.DS_Store
+Thumbs.db

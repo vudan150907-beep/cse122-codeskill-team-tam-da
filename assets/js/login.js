@@ -1,11 +1,17 @@
 /* ============================================================
-   Điều khiển UI trang đăng nhập — chỉ giao tiếp với AuthService
+   Điều khiển UI Đăng nhập & Đăng ký — kết nối backend /api/auth/*
    ============================================================ */
 (function () {
   'use strict';
 
-  var form = document.getElementById('loginForm');
-  if (!form) return;
+  var loginForm = document.getElementById('loginForm');
+  var registerForm = document.getElementById('registerForm');
+  if (!loginForm) return;
+
+  var authModeTabs = document.getElementById('authModeTabs');
+  var modeButtons = authModeTabs ? Array.prototype.slice.call(authModeTabs.querySelectorAll('.auth-mode-tab')) : [];
+  var loginPane = document.getElementById('loginPane');
+  var registerPane = document.getElementById('registerPane');
 
   var roleTabs = document.getElementById('roleTabs');
   var roleButtons = Array.prototype.slice.call(roleTabs.querySelectorAll('.role-tab'));
@@ -25,19 +31,46 @@
   var submitBtn = document.getElementById('submitBtn');
   var submitLabel = document.getElementById('submitLabel');
 
+  /* Register fields */
+  var regNameField = document.getElementById('regNameField');
+  var regNameInput = document.getElementById('regFullName');
+  var regNameError = document.getElementById('regNameError');
+
+  var regEmailField = document.getElementById('regEmailField');
+  var regEmailInput = document.getElementById('regEmail');
+  var regEmailError = document.getElementById('regEmailError');
+
+  var regSidField = document.getElementById('regSidField');
+  var regSidInput = document.getElementById('regStudentId');
+  var regSidError = document.getElementById('regSidError');
+
+  var regPwField = document.getElementById('regPwField');
+  var regPwInput = document.getElementById('regPassword');
+  var regPwError = document.getElementById('regPwError');
+  var toggleRegPw = document.getElementById('toggleRegPassword');
+
+  var regConfirmField = document.getElementById('regConfirmField');
+  var regConfirmInput = document.getElementById('regConfirmPassword');
+  var regConfirmError = document.getElementById('regConfirmError');
+  var toggleRegConfirm = document.getElementById('toggleRegConfirm');
+
+  var regAlert = document.getElementById('regAlert');
+  var regAlertText = document.getElementById('regAlertText');
+  var regSubmitBtn = document.getElementById('regSubmitBtn');
+  var regSubmitLabel = document.getElementById('regSubmitLabel');
+
   var toast = document.getElementById('toast');
   var toastText = document.getElementById('toastText');
-
   var headerLoginPill = document.getElementById('headerLoginPill');
   var forgotLink = document.getElementById('forgotLink');
   var registerLink = document.getElementById('registerLink');
+  var backToLoginLink = document.getElementById('backToLoginLink');
 
   var ROLE_LABELS = CSValidation.ROLE_LABELS;
   var PLACEHOLDERS = {
-    student: 'vd: 22520xxx@student.edu.vn',
-    teacher: 'vd: binh.tran@codeskill.vn',
-    guest: 'vd: guest@codeskill.vn',
-    admin: 'vd: admin@codeskill.vn'
+    student: 'Email hoặc mã sinh viên (vd: 22520001)',
+    lecturer: 'Email giảng viên (vd: binh.tran@codeskill.vn)',
+    admin: 'Email quản trị viên'
   };
 
   var currentRole = 'student';
@@ -45,7 +78,16 @@
   var toastTimer = 0;
   var toastHideTimer = 0;
 
-  /* ---------- Toast ---------- */
+  function safeNextUrl() {
+    var params = new URLSearchParams(window.location.search);
+    var next = params.get('next') || 'home.html';
+    // Chỉ cho phép đường dẫn nội bộ tương đối, chống open redirect
+    if (/^[a-zA-Z0-9._/?#=&%-]+$/.test(next) && next.indexOf('//') === -1 && next.indexOf(':') === -1) {
+      return next;
+    }
+    return 'home.html';
+  }
+
   function showToast(message, isError) {
     window.clearTimeout(toastTimer);
     window.clearTimeout(toastHideTimer);
@@ -53,7 +95,6 @@
     toast.classList.toggle('is-error', !!isError);
     toastText.textContent = message;
     toast.hidden = false;
-
     toastTimer = window.setTimeout(function () {
       toast.classList.add('is-leaving');
       toastHideTimer = window.setTimeout(function () {
@@ -63,8 +104,8 @@
     }, 3400);
   }
 
-  /* ---------- Lỗi trường ---------- */
   function setFieldError(field, errorEl, input, message) {
+    if (!field || !errorEl || !input) return;
     field.classList.add('has-error');
     errorEl.textContent = message;
     errorEl.hidden = false;
@@ -72,28 +113,48 @@
   }
 
   function clearFieldError(field, errorEl, input) {
+    if (!field || !errorEl || !input) return;
     field.classList.remove('has-error');
     errorEl.textContent = '';
     errorEl.hidden = true;
     input.removeAttribute('aria-invalid');
   }
 
-  function hideFormAlert() {
-    formAlert.hidden = true;
-    formAlert.classList.remove('is-success');
-    formAlertText.textContent = '';
+  function showAlert(box, textEl, message, isSuccess) {
+    box.classList.toggle('is-success', !!isSuccess);
+    textEl.textContent = message;
+    box.hidden = false;
   }
 
-  function showFormAlert(message, isSuccess) {
-    formAlert.classList.toggle('is-success', !!isSuccess);
-    formAlertText.textContent = message;
-    formAlert.hidden = false;
+  function hideAlert(box, textEl) {
+    box.hidden = true;
+    box.classList.remove('is-success');
+    textEl.textContent = '';
   }
 
-  /* ---------- Vai trò ---------- */
+  function switchMode(mode) {
+    var isReg = mode === 'register';
+    if (loginPane) loginPane.hidden = isReg;
+    if (registerPane) registerPane.hidden = !isReg;
+    modeButtons.forEach(function (btn) {
+      var active = btn.dataset.mode === mode;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    hideAlert(formAlert, formAlertText);
+    if (regAlert) hideAlert(regAlert, regAlertText);
+  }
+
+  modeButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (!loading) switchMode(btn.dataset.mode);
+    });
+  });
+
   function applyRole(role, focusTab) {
+    if (role === 'teacher') role = 'lecturer';
+    if (role !== 'student' && role !== 'lecturer' && role !== 'admin') role = 'student';
     currentRole = role;
-
     roleButtons.forEach(function (btn) {
       var isActive = btn.dataset.role === role;
       btn.classList.toggle('is-active', isActive);
@@ -101,100 +162,53 @@
       btn.tabIndex = isActive ? 0 : -1;
       if (isActive && focusTab) btn.focus();
     });
-
     identityInput.placeholder = PLACEHOLDERS[role] || PLACEHOLDERS.student;
     AuthService.setLastRole(role);
-    hideFormAlert();
+    hideAlert(formAlert, formAlertText);
   }
 
   roleTabs.addEventListener('click', function (event) {
     var btn = event.target.closest('.role-tab');
     if (!btn || loading) return;
-    if (btn.dataset.role === currentRole) return;
-    applyRole(btn.dataset.role, false);
+    if (btn.dataset.role !== currentRole) applyRole(btn.dataset.role, false);
   });
 
-  roleTabs.addEventListener('keydown', function (event) {
-    var keys = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'];
-    if (keys.indexOf(event.key) === -1) return;
-    if (loading) return;
+  function bindPwToggle(btn, input) {
+    if (!btn || !input) return;
+    btn.addEventListener('click', function () {
+      var vis = input.type === 'text';
+      input.type = vis ? 'password' : 'text';
+      btn.setAttribute('aria-pressed', vis ? 'false' : 'true');
+      btn.setAttribute('aria-label', vis ? 'Hiện mật khẩu' : 'Ẩn mật khẩu');
+      input.focus();
+    });
+  }
 
-    event.preventDefault();
-    var index = roleButtons.indexOf(document.activeElement);
-    if (index === -1) index = roleButtons.indexOf(roleTabs.querySelector('.is-active'));
+  bindPwToggle(togglePassword, passwordInput);
+  bindPwToggle(toggleRegPw, regPwInput);
+  bindPwToggle(toggleRegConfirm, regConfirmInput);
 
-    var next = index;
-    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
-      next = (index + 1) % roleButtons.length;
-    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
-      next = (index - 1 + roleButtons.length) % roleButtons.length;
-    } else if (event.key === 'Home') {
-      next = 0;
-    } else if (event.key === 'End') {
-      next = roleButtons.length - 1;
-    }
-
-    var target = roleButtons[next];
-    applyRole(target.dataset.role, true);
-  });
-
-  /* ---------- Hiện / ẩn mật khẩu ---------- */
-  togglePassword.addEventListener('click', function () {
-    var isVisible = passwordInput.type === 'text';
-    passwordInput.type = isVisible ? 'password' : 'text';
-    togglePassword.setAttribute('aria-pressed', isVisible ? 'false' : 'true');
-    togglePassword.setAttribute('aria-label', isVisible ? 'Hiện mật khẩu' : 'Ẩn mật khẩu');
-    passwordInput.focus();
-  });
-
-  /* ---------- Kiểm tra khi gõ / rời trường ---------- */
   identityInput.addEventListener('input', function () {
     clearFieldError(identityField, identityError, identityInput);
-    hideFormAlert();
+    hideAlert(formAlert, formAlertText);
   });
-
   passwordInput.addEventListener('input', function () {
     clearFieldError(passwordField, passwordError, passwordInput);
-    hideFormAlert();
+    hideAlert(formAlert, formAlertText);
   });
 
-  identityInput.addEventListener('blur', function () {
-    if (!identityInput.value.trim()) return;
-    var result = CSValidation.validateIdentity(identityInput.value);
-    if (!result.valid) {
-      setFieldError(identityField, identityError, identityInput, result.message);
-    }
-  });
-
-  passwordInput.addEventListener('blur', function () {
-    if (!passwordInput.value) return;
-    var result = CSValidation.validatePassword(passwordInput.value);
-    if (!result.valid) {
-      setFieldError(passwordField, passwordError, passwordInput, result.message);
-    }
-  });
-
-  /* ---------- Trạng thái loading ---------- */
-  function setLoading(isLoading) {
+  function setLoginLoading(isLoading) {
     loading = isLoading;
     submitBtn.disabled = isLoading;
     submitBtn.classList.toggle('is-loading', isLoading);
-    submitBtn.setAttribute('aria-busy', isLoading ? 'true' : 'false');
-    submitLabel.textContent = isLoading ? 'Đang đăng nhập...' : 'Đăng nhập ngay';
-
-    roleButtons.forEach(function (btn) {
-      btn.disabled = isLoading;
-    });
-    togglePassword.disabled = isLoading;
-    rememberInput.disabled = isLoading;
+    submitLabel.textContent = isLoading ? 'Đang xác thực...' : 'Đăng nhập ngay';
+    roleButtons.forEach(function (b) { b.disabled = isLoading; });
   }
 
-  /* ---------- Submit ---------- */
-  form.addEventListener('submit', function (event) {
+  loginForm.addEventListener('submit', function (event) {
     event.preventDefault();
     if (loading) return;
-
-    hideFormAlert();
+    hideAlert(formAlert, formAlertText);
 
     var checks = CSValidation.validateAll({
       role: currentRole,
@@ -202,98 +216,146 @@
       password: passwordInput.value
     });
 
-    var firstInvalid = null;
-
     if (!checks.identity.valid) {
       setFieldError(identityField, identityError, identityInput, checks.identity.message);
-      firstInvalid = firstInvalid || identityInput;
-    } else {
-      clearFieldError(identityField, identityError, identityInput);
+      identityInput.focus();
+      return;
     }
-
     if (!checks.password.valid) {
       setFieldError(passwordField, passwordError, passwordInput, checks.password.message);
-      firstInvalid = firstInvalid || passwordInput;
-    } else {
-      clearFieldError(passwordField, passwordError, passwordInput);
-    }
-
-    if (!checks.role.valid) {
-      showFormAlert(checks.role.message);
-    }
-
-    if (!checks.valid) {
-      if (firstInvalid) firstInvalid.focus();
+      passwordInput.focus();
       return;
     }
 
-    setLoading(true);
-
+    setLoginLoading(true);
     AuthService.login({
       role: currentRole,
-      identity: identityInput.value,
+      identity: identityInput.value.trim(),
       password: passwordInput.value
     }).then(function (result) {
-      setLoading(false);
-
+      setLoginLoading(false);
       if (!result.ok) {
-        showFormAlert(result.message);
+        showAlert(formAlert, formAlertText, result.message, false);
         passwordInput.select();
         return;
       }
 
       var user = result.data.user;
       var roleLabel = ROLE_LABELS[user.role] || user.role;
-
       if (rememberInput.checked) {
-        AuthService.rememberIdentity(user.role, user.identity);
+        AuthService.rememberIdentity(user.role, identityInput.value.trim());
       } else {
         AuthService.clearRememberedIdentity();
       }
       AuthService.setLastRole(user.role);
 
-      clearFieldError(passwordField, passwordError, passwordInput);
-      showFormAlert('Đăng nhập thành công với vai trò ' + roleLabel + ' · Đang vào trang chủ…', true);
-      showToast('Đăng nhập thành công · Xin chào ' + user.name + '.', false);
-
-      // Chỉ sau khi xác thực thành công mới rời trang đăng nhập
-      setLoading(true);
-      submitLabel.textContent = 'Đang vào trang chủ...';
+      showAlert(formAlert, formAlertText, 'Đăng nhập thành công (' + roleLabel + ') · Đang chuyển trang…', true);
+      showToast('Xin chào ' + user.full_name + '!', false);
+      setLoginLoading(true);
+      submitLabel.textContent = 'Đang chuyển trang...';
       window.setTimeout(function () {
-        window.location.replace('home.html');
-      }, 800);
-    }).catch(function () {
-      setLoading(false);
-      showFormAlert('Không thể đăng nhập lúc này. Vui lòng thử lại.');
+        window.location.replace(safeNextUrl());
+      }, 450);
     });
   });
 
-  /* ---------- Liên kết phụ (chưa có backend) ---------- */
-  forgotLink.addEventListener('click', function (event) {
-    event.preventDefault();
-    showToast('Chức năng khôi phục mật khẩu sẽ được bổ sung ở giai đoạn sau.');
-  });
+  /* ---------- Đăng ký sinh viên ---------- */
+  if (registerForm) {
+    [
+      [regNameField, regNameError, regNameInput],
+      [regEmailField, regEmailError, regEmailInput],
+      [regSidField, regSidError, regSidInput],
+      [regPwField, regPwError, regPwInput],
+      [regConfirmField, regConfirmError, regConfirmInput]
+    ].forEach(function (pair) {
+      pair[2].addEventListener('input', function () {
+        clearFieldError(pair[0], pair[1], pair[2]);
+        hideAlert(regAlert, regAlertText);
+      });
+    });
 
-  registerLink.addEventListener('click', function (event) {
-    event.preventDefault();
-    showToast('Chức năng đăng ký sẽ được bổ sung ở giai đoạn sau.');
-  });
+    registerForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      if (loading) return;
+      hideAlert(regAlert, regAlertText);
 
-  if (headerLoginPill) {
-    headerLoginPill.addEventListener('click', function () {
-      identityInput.focus();
-      document.getElementById('loginCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      var cName = CSValidation.validateFullName(regNameInput.value);
+      var cEmail = CSValidation.validateEmail(regEmailInput.value);
+      var cSid = CSValidation.validateStudentId(regSidInput.value);
+      var cPw = CSValidation.validatePassword(regPwInput.value);
+      var okConfirm = regPwInput.value === regConfirmInput.value && regConfirmInput.value.length > 0;
+
+      var firstBad = null;
+      if (!cName.valid) { setFieldError(regNameField, regNameError, regNameInput, cName.message); firstBad = firstBad || regNameInput; }
+      if (!cEmail.valid) { setFieldError(regEmailField, regEmailError, regEmailInput, cEmail.message); firstBad = firstBad || regEmailInput; }
+      if (!cSid.valid) { setFieldError(regSidField, regSidError, regSidInput, cSid.message); firstBad = firstBad || regSidInput; }
+      if (!cPw.valid) { setFieldError(regPwField, regPwError, regPwInput, cPw.message); firstBad = firstBad || regPwInput; }
+      if (!okConfirm) { setFieldError(regConfirmField, regConfirmError, regConfirmInput, 'Mật khẩu xác nhận không khớp.'); firstBad = firstBad || regConfirmInput; }
+
+      if (firstBad) {
+        firstBad.focus();
+        return;
+      }
+
+      loading = true;
+      regSubmitBtn.disabled = true;
+      regSubmitBtn.classList.add('is-loading');
+      regSubmitLabel.textContent = 'Đang tạo tài khoản...';
+
+      AuthService.register({
+        fullName: regNameInput.value.trim(),
+        email: regEmailInput.value.trim(),
+        studentId: regSidInput.value.trim(),
+        password: regPwInput.value,
+        confirmPassword: regConfirmInput.value
+      }).then(function (result) {
+        loading = false;
+        regSubmitBtn.disabled = false;
+        regSubmitBtn.classList.remove('is-loading');
+        regSubmitLabel.textContent = 'Tạo tài khoản ngay';
+
+        if (!result.ok) {
+          showAlert(regAlert, regAlertText, result.message, false);
+          return;
+        }
+        AuthService.rememberIdentity('student', regEmailInput.value.trim());
+        showAlert(regAlert, regAlertText, 'Đăng ký thành công! Đang đăng nhập...', true);
+        showToast('Chào mừng ' + result.data.user.full_name + ' đến với CodeSkill!', false);
+        window.setTimeout(function () {
+          window.location.replace(safeNextUrl());
+        }, 500);
+      });
     });
   }
 
-  /* ---------- Khởi tạo ---------- */
-  var remembered = AuthService.getRememberedIdentity();
-  var initialRole = (remembered && remembered.role) || AuthService.getLastRole() || 'student';
+  forgotLink.addEventListener('click', function (e) {
+    e.preventDefault();
+    showToast('Vui lòng liên hệ giảng viên hoặc quản trị viên để cấp lại mật khẩu.');
+  });
 
+  if (registerLink) {
+    registerLink.addEventListener('click', function (e) { e.preventDefault(); switchMode('register'); });
+  }
+  if (backToLoginLink) {
+    backToLoginLink.addEventListener('click', function (e) { e.preventDefault(); switchMode('login'); });
+  }
+  if (headerLoginPill) {
+    headerLoginPill.addEventListener('click', function () {
+      switchMode('login');
+      identityInput.focus();
+    });
+  }
+
+  var remembered = AuthService.getRememberedIdentity();
+  var initRole = (remembered && remembered.role) || AuthService.getLastRole() || 'student';
   if (remembered && remembered.identity) {
     identityInput.value = remembered.identity;
     rememberInput.checked = true;
   }
+  applyRole(initRole, false);
 
-  applyRole(initialRole, false);
+  var p = new URLSearchParams(window.location.search);
+  if (p.get('mode') === 'register' || window.location.hash === '#register') {
+    switchMode('register');
+  }
 })();

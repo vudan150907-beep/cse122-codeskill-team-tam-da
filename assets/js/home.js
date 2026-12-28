@@ -6,12 +6,7 @@
   'use strict';
 
   var session = window.AuthService && AuthService.getSession();
-  if (!session || !session.user) {
-    window.location.replace('login.html');
-    return;
-  }
-
-  var user = session.user;
+  var user = (session && session.user) ? session.user : { user_id: 'guest', identity: 'guest', name: 'Khách', role: 'guest' };
   var ROLE_LABELS = CSValidation.ROLE_LABELS;
 
   /* ---------- Thông tin người dùng ---------- */
@@ -58,8 +53,9 @@
   var logoutBtn = document.getElementById('logoutBtn');
   if (logoutBtn) {
     logoutBtn.addEventListener('click', function () {
-      AuthService.logout();
-      window.location.replace('login.html');
+      var go = function () { window.location.replace('login.html'); };
+      if (window.AuthService) Promise.resolve(AuthService.logout()).then(go, go);
+      else go();
     });
   }
 
@@ -114,8 +110,38 @@
     });
   }
 
-  /* ---------- Box chức năng: mở rộng / thu gọn (mỗi lúc một box mở) ---------- */
+  /* ---------- Chọn ngôn ngữ lập trình (mặc định C++, dễ mở rộng) ---------- */
+  var LANG_STORAGE_KEY = 'baitaplon.codeskill.lang';
+  var CODESKILL_LANGUAGES = [
+    { id: 'cpp', name: 'C++', badge: 'C++17 · g++', available: true }
+  ];
+  var langCards = Array.prototype.slice.call(document.querySelectorAll('.lang-card[data-lang]'));
+
+  function selectLanguage(langId, notify) {
+    var chosen = CODESKILL_LANGUAGES.some(function (l) { return l.id === langId && l.available; }) ? langId : 'cpp';
+    try { window.localStorage.setItem(LANG_STORAGE_KEY, chosen); } catch (e) {}
+    document.documentElement.setAttribute('data-codeskill-lang', chosen);
+    langCards.forEach(function (card) {
+      var active = card.getAttribute('data-lang') === chosen;
+      card.classList.toggle('is-selected', active);
+      card.setAttribute('aria-checked', active ? 'true' : 'false');
+    });
+    if (notify) showToast('Đã chọn ngôn ngữ C++17 làm lộ trình học tập.');
+  }
+
+  var initialLang = 'cpp';
+  try { initialLang = window.localStorage.getItem(LANG_STORAGE_KEY) || 'cpp'; } catch (e) {}
+  selectLanguage(initialLang, false);
+
+  langCards.forEach(function (card) {
+    card.addEventListener('click', function () {
+      selectLanguage(card.getAttribute('data-lang'), true);
+    });
+  });
+
+  /* ---------- Box chức năng: chỉ nút mũi tên Tra cứu nhanh mở rộng / thu gọn ---------- */
   var funcBoxes = Array.prototype.slice.call(document.querySelectorAll('.func-box.has-panel'));
+  var panelLock = false;
 
   function setFuncOpen(box, open) {
     if (!box) return;
@@ -129,12 +155,16 @@
   funcBoxes.forEach(function (box) {
     var head = box.querySelector('.func-head');
     if (!head) return;
-    head.addEventListener('click', function () {
+    head.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      if (panelLock) return;
+      panelLock = true;
       var willOpen = !box.classList.contains('is-open');
       funcBoxes.forEach(function (other) {
         if (other !== box) setFuncOpen(other, false);
       });
       setFuncOpen(box, willOpen);
+      window.setTimeout(function () { panelLock = false; }, 220);
     });
   });
 
@@ -143,12 +173,26 @@
     funcBoxes.forEach(function (box) { setFuncOpen(box, false); });
   });
 
-  /* ---------- Nút xem trước (chức năng chưa mở) ---------- */
-  document.addEventListener('click', function (event) {
-    var btn = event.target.closest('.fc-btn[data-feature]');
-    if (!btn) return;
-    showToast('Khu vực “' + btn.dataset.feature + '” sẽ được mở ở giai đoạn sau.');
+  /* ---------- Nội dung xuất hiện khi cuộn (nhẹ, không chớp nháy) ---------- */
+  var revealItems = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
+  revealItems.forEach(function (el, idx) {
+    if (el.classList.contains('fc-card')) {
+      el.style.transitionDelay = Math.min(idx * 45, 220) + 'ms';
+    }
   });
+  if ('IntersectionObserver' in window) {
+    var reveal = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('revealed');
+        reveal.unobserve(entry.target);
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -6% 0px' });
+
+    revealItems.forEach(function (el) { reveal.observe(el); });
+  } else {
+    revealItems.forEach(function (el) { el.classList.add('revealed'); });
+  }
 
   /* ---------- Scrollspy nhẹ ---------- */
   if ('IntersectionObserver' in window) {
@@ -175,22 +219,6 @@
     targets.forEach(function (t) {
       spy.observe(t.el);
     });
-  }
-
-  /* ---------- Nội dung xuất hiện khi cuộn ---------- */
-  var revealItems = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
-  if ('IntersectionObserver' in window) {
-    var reveal = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add('revealed');
-        reveal.unobserve(entry.target);
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
-
-    revealItems.forEach(function (el) { reveal.observe(el); });
-  } else {
-    revealItems.forEach(function (el) { el.classList.add('revealed'); });
   }
 
   /* ---------- Cửa sổ code tự gõ (giữ syntax highlight) ---------- */

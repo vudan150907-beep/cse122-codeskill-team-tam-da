@@ -66,91 +66,167 @@
       </div>
     </section>
 
-    <!-- ===== Panel phải: form đăng nhập ===== -->
-    <section class="auth-panel" aria-label="Khu vực đăng nhập">
+    <!-- ===== Panel phải: form đăng nhập / đăng ký ===== -->
+    <section class="auth-panel" aria-label="Khu vực xác thực tài khoản">
       <div class="login-card" id="loginCard">
 
-        <h2 class="login-title">Đăng Nhập</h2>
+        <div class="auth-mode-tabs" id="authModeTabs" role="tablist" aria-label="Chọn chế độ tài khoản">
+          <button class="auth-mode-tab is-active" type="button" role="tab" aria-selected="true" data-mode="login">Đăng nhập</button>
+          <button class="auth-mode-tab" type="button" role="tab" aria-selected="false" data-mode="register">Đăng ký sinh viên</button>
+        </div>
 
-        <form id="loginForm" novalidate>
+        <!-- PANEL ĐĂNG NHẬP -->
+        <div id="loginPane">
+          <h2 class="login-title">Đăng Nhập</h2>
 
-          <div class="role-field">
-            <p class="role-label" id="roleLabel">CHỌN VAI TRÒ</p>
-            <div class="role-tabs" id="roleTabs" role="radiogroup" aria-labelledby="roleLabel">
-              <button class="role-tab is-active" type="button" role="radio" aria-checked="true" tabindex="0" data-role="student">Sinh viên</button>
-              <button class="role-tab" type="button" role="radio" aria-checked="false" tabindex="-1" data-role="teacher">Giảng viên</button>
-              <button class="role-tab" type="button" role="radio" aria-checked="false" tabindex="-1" data-role="guest">Khách</button>
-              <button class="role-tab" type="button" role="radio" aria-checked="false" tabindex="-1" data-role="admin">Quản trị</button>
+          <form id="loginForm" novalidate>
+
+            <div class="role-field">
+              <p class="role-label" id="roleLabel">CHỌN VAI TRÒ TÀI KHOẢN</p>
+              <div class="role-tabs" id="roleTabs" role="radiogroup" aria-labelledby="roleLabel">
+                <button class="role-tab is-active" type="button" role="radio" aria-checked="true" tabindex="0" data-role="student">Sinh viên</button>
+                <button class="role-tab" type="button" role="radio" aria-checked="false" tabindex="-1" data-role="lecturer">Giảng viên</button>
+                <button class="role-tab" type="button" role="radio" aria-checked="false" tabindex="-1" data-role="admin">Quản trị</button>
+              </div>
             </div>
-          </div>
 
-          <div class="field" id="identityField">
-            <label class="field-label" for="identity">Email hoặc mã sinh viên</label>
-            <input
-              class="field-input"
-              id="identity"
-              name="identity"
-              type="text"
-              inputmode="email"
-              autocomplete="username"
-              placeholder="vd: 22520xxx@student.edu.vn"
-              aria-describedby="identityError"
-            />
-            <p class="field-error" id="identityError" role="alert" hidden></p>
-          </div>
-
-          <div class="field" id="passwordField">
-            <label class="field-label" for="password">Mật khẩu</label>
-            <div class="input-shell">
+            <div class="field" id="identityField">
+              <label class="field-label" for="identity">Email hoặc mã sinh viên</label>
               <input
                 class="field-input"
-                id="password"
-                name="password"
-                type="password"
-                autocomplete="current-password"
-                placeholder="••••••••"
-                aria-describedby="passwordError"
+                id="identity"
+                name="identity"
+                type="text"
+                inputmode="email"
+                autocomplete="username"
+                placeholder="Email hoặc mã sinh viên"
+                aria-describedby="identityError"
               />
-              <button class="pw-toggle" id="togglePassword" type="button" aria-label="Hiện mật khẩu" aria-pressed="false">
-                <svg class="icon-eye" width="21" height="16" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M1 9s4-7 11-7 11 7 11 7-4 7-11 7S1 9 1 9Z" />
-                  <circle cx="12" cy="9" r="3" />
-                </svg>
-                <svg class="icon-eye-off" width="21" height="16" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M1 9s4-7 11-7 11 7 11 7-4 7-11 7S1 9 1 9Z" />
-                  <circle cx="12" cy="9" r="3" />
-                  <path d="M3 2l18 14" />
-                </svg>
-              </button>
+              <p class="field-error" id="identityError" role="alert" hidden></p>
             </div>
-            <p class="field-error" id="passwordError" role="alert" hidden></p>
-          </div>
 
-          <div class="form-row">
-            <label class="checkbox">
-              <input type="checkbox" id="remember" checked />
-              <span>Ghi nhớ đăng nhập</span>
-            </label>
-            <a class="link-accent" id="forgotLink" href="#" role="button">Quên mật khẩu?</a>
-          </div>
+            <div class="field" id="passwordField">
+              <label class="field-label" for="password">Mật khẩu</label>
+              <div class="input-shell">
+                <input
+                  class="field-input"
+                  id="password"
+                  name="password"
+                  type="password"
+                  autocomplete="current-password"
+                  placeholder="••••••••"
+                  aria-describedby="passwordError"
+                />
+                <button class="pw-toggle" id="togglePassword" type="button" aria-label="Hiện mật khẩu" aria-pressed="false">
+                  <svg class="icon-eye" width="21" height="16" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M1 9s4-7 11-7 11 7 11 7-4 7-11 7S1 9 1 9Z" />
+                    <circle cx="12" cy="9" r="3" />
+                  </svg>
+                  <svg class="icon-eye-off" width="21" height="16" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M1 9s4-7 11-7 11 7 11 7-4 7-11 7S1 9 1 9Z" />
+                    <circle cx="12" cy="9" r="3" />
+                    <path d="M3 2l18 14" />
+                  </svg>
+                </button>
+              </div>
+              <p class="field-error" id="passwordError" role="alert" hidden></p>
+            </div>
 
-          <div class="form-alert" id="formAlert" role="alert" hidden>
-            <span class="form-alert-icon" aria-hidden="true"></span>
-            <span class="form-alert-text" id="formAlertText"></span>
-          </div>
+            <div class="form-row">
+              <label class="checkbox">
+                <input type="checkbox" id="remember" checked />
+                <span>Ghi nhớ tài khoản</span>
+              </label>
+              <a class="link-accent" id="forgotLink" href="#" role="button">Quên mật khẩu?</a>
+            </div>
 
-          <button class="btn-submit" id="submitBtn" type="submit">
-            <span class="spinner" aria-hidden="true"></span>
-            <span class="btn-label" id="submitLabel">Đăng nhập ngay</span>
-            <span class="btn-arrow" id="submitArrow" aria-hidden="true">→</span>
-          </button>
+            <div class="form-alert" id="formAlert" role="alert" hidden>
+              <span class="form-alert-icon" aria-hidden="true"></span>
+              <span class="form-alert-text" id="formAlertText"></span>
+            </div>
 
-        </form>
+            <button class="btn-submit" id="submitBtn" type="submit">
+              <span class="spinner" aria-hidden="true"></span>
+              <span class="btn-label" id="submitLabel">Đăng nhập ngay</span>
+              <span class="btn-arrow" id="submitArrow" aria-hidden="true">→</span>
+            </button>
 
-        <p class="login-footer">
-          Chưa có tài khoản?
-          <a class="link-accent" id="registerLink" href="#" role="button">Đăng ký ngay</a>
-        </p>
+          </form>
+
+          <p class="login-footer">
+            Chưa có tài khoản?
+            <a class="link-accent" id="registerLink" href="#register" role="button">Đăng ký ngay</a>
+            <span class="footer-sep">·</span>
+            <a class="link-muted" id="guestContinueLink" href="home.html">Xem với vai trò Khách</a>
+          </p>
+        </div>
+
+        <!-- PANEL ĐĂNG KÝ SINH VIÊN -->
+        <div id="registerPane" hidden>
+          <h2 class="login-title">Đăng Ký Tài Khoản</h2>
+          <p class="auth-role-note">Tài khoản đăng ký mới được khởi tạo với vai trò <strong>Sinh viên</strong>.</p>
+
+          <form id="registerForm" novalidate>
+            <div class="field" id="regNameField">
+              <label class="field-label" for="regFullName">Họ và tên</label>
+              <input class="field-input" id="regFullName" type="text" autocomplete="name" placeholder="vd: Nguyễn Văn An" aria-describedby="regNameError" />
+              <p class="field-error" id="regNameError" role="alert" hidden></p>
+            </div>
+
+            <div class="field" id="regEmailField">
+              <label class="field-label" for="regEmail">Email</label>
+              <input class="field-input" id="regEmail" type="email" autocomplete="email" placeholder="vd: an.nguyen@student.edu.vn" aria-describedby="regEmailError" />
+              <p class="field-error" id="regEmailError" role="alert" hidden></p>
+            </div>
+
+            <div class="field" id="regSidField">
+              <label class="field-label" for="regStudentId">Mã sinh viên</label>
+              <input class="field-input" id="regStudentId" type="text" placeholder="vd: 22520123" aria-describedby="regSidError" />
+              <p class="field-error" id="regSidError" role="alert" hidden></p>
+            </div>
+
+            <div class="field" id="regPwField">
+              <label class="field-label" for="regPassword">Mật khẩu (ít nhất 6 ký tự)</label>
+              <div class="input-shell">
+                <input class="field-input" id="regPassword" type="password" autocomplete="new-password" placeholder="••••••••" aria-describedby="regPwError" />
+                <button class="pw-toggle" id="toggleRegPassword" type="button" aria-label="Hiện mật khẩu" aria-pressed="false">
+                  <svg class="icon-eye" width="21" height="16" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 9s4-7 11-7 11 7 11 7-4 7-11 7S1 9 1 9Z"/><circle cx="12" cy="9" r="3"/></svg>
+                  <svg class="icon-eye-off" width="21" height="16" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 9s4-7 11-7 11 7 11 7-4 7-11 7S1 9 1 9Z"/><circle cx="12" cy="9" r="3"/><path d="M3 2l18 14"/></svg>
+                </button>
+              </div>
+              <p class="field-error" id="regPwError" role="alert" hidden></p>
+            </div>
+
+            <div class="field" id="regConfirmField">
+              <label class="field-label" for="regConfirmPassword">Xác nhận mật khẩu</label>
+              <div class="input-shell">
+                <input class="field-input" id="regConfirmPassword" type="password" autocomplete="new-password" placeholder="••••••••" aria-describedby="regConfirmError" />
+                <button class="pw-toggle" id="toggleRegConfirm" type="button" aria-label="Hiện mật khẩu" aria-pressed="false">
+                  <svg class="icon-eye" width="21" height="16" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 9s4-7 11-7 11 7 11 7-4 7-11 7S1 9 1 9Z"/><circle cx="12" cy="9" r="3"/></svg>
+                  <svg class="icon-eye-off" width="21" height="16" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 9s4-7 11-7 11 7 11 7-4 7-11 7S1 9 1 9Z"/><circle cx="12" cy="9" r="3"/><path d="M3 2l18 14"/></svg>
+                </button>
+              </div>
+              <p class="field-error" id="regConfirmError" role="alert" hidden></p>
+            </div>
+
+            <div class="form-alert" id="regAlert" role="alert" hidden>
+              <span class="form-alert-icon" aria-hidden="true"></span>
+              <span class="form-alert-text" id="regAlertText"></span>
+            </div>
+
+            <button class="btn-submit" id="regSubmitBtn" type="submit">
+              <span class="spinner" aria-hidden="true"></span>
+              <span class="btn-label" id="regSubmitLabel">Tạo tài khoản ngay</span>
+              <span class="btn-arrow" aria-hidden="true">→</span>
+            </button>
+          </form>
+
+          <p class="login-footer">
+            Đã có tài khoản?
+            <a class="link-accent" id="backToLoginLink" href="#login" role="button">Quay lại đăng nhập</a>
+          </p>
+        </div>
+
       </div>
     </section>
   </main>
@@ -160,6 +236,7 @@
     <span id="toastText"></span>
   </div>
 
+  <script src="assets/js/config.js"></script>
   <script src="assets/js/validation.js"></script>
   <script src="assets/js/auth-service.js"></script>
   <script src="assets/js/terminal-type.js"></script>

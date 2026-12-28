@@ -914,3 +914,65 @@
     max-width: none;
   }
 }
+
+/* ============================================================
+   Auth Mode Switcher (Đăng nhập / Đăng ký sinh viên)
+   ============================================================ */
+.auth-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 5px;
+  border-radius: 12px;
+  background: rgba(3, 18, 13, 0.9);
+  border: 1px solid var(--c-input-line);
+  margin-bottom: 20px;
+}
+
+.auth-mode-tab {
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  color: var(--c-muted);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.auth-mode-tab:hover {
+  color: var(--c-text);
+}
+
+.auth-mode-tab.is-active {
+  background: rgba(165, 235, 39, 0.16);
+  color: var(--c-lime);
+}
+
+.auth-role-note {
+  margin: -10px 0 16px;
+  font-size: 0.83rem;
+  color: var(--c-muted);
+}
+
+.auth-role-note strong {
+  color: var(--c-mint);
+}
+
+.footer-sep {
+  margin: 0 8px;
+  color: var(--c-faint);
+}
+
+.link-muted {
+  color: var(--c-muted);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.link-muted:hover {
+  color: var(--c-mint);
+  text-decoration: underline;
+}

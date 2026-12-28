@@ -20,7 +20,9 @@
   <style>html:not(.auth-ready) body { visibility: hidden; }</style>
   <noscript><style>html body { visibility: visible; }</style></noscript>
 
+  <script src="assets/js/config.js"></script>
   <script src="assets/js/validation.js"></script>
+  <script src="assets/js/codeskill-config.js"></script>
   <script src="assets/js/auth-service.js"></script>
   <script>
     (function () {
@@ -33,8 +35,15 @@
       }
       if (ok) {
         document.documentElement.classList.add('auth-ready');
+      } else if (window.AuthService && typeof AuthService.ready === 'function') {
+        AuthService.ready().then(function () {
+          document.documentElement.classList.add('auth-ready');
+        });
+        window.setTimeout(function () {
+          document.documentElement.classList.add('auth-ready');
+        }, 1200);
       } else {
-        window.location.replace('login.html');
+        document.documentElement.classList.add('auth-ready');
       }
     })();
   </script>
@@ -59,8 +68,9 @@
         <a href="theory.html">Lộ trình</a>
         <a href="#tra-cuu-nhanh" id="navQuickRef">Tra cứu nhanh</a>
         <a href="practice.html" class="is-active" aria-current="page">Luyện code</a>
-        <a href="quiz.html">Quiz</a>
+        <a href="quiz.html">Đấu trường</a>
         <a href="bai-tap.html">Bài tập</a>
+        <a href="community.html">Cộng đồng</a>
       </nav>
 
       <div class="home-actions">
@@ -89,6 +99,13 @@
   </header>
 
   <main class="pc-main" id="pcMain">
+    <aside class="pc-origin-notice" id="pcOriginNotice" hidden role="status">
+      <span id="pcOriginNoticeText">Playground cần kết nối máy chủ CodeSkill để dùng g++ và Terminal tương tác.</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="pcOpenCanonical" type="button">Mở local (127.0.0.1:8787)</button>
+        <button id="pcSetTunnelApi" type="button">Nhập URL Tunnel g++</button>
+      </div>
+    </aside>
     <div class="pc-app" id="pcApp">
 
       <!-- ===== TRA CỨU NHANH (bên trái, mở tại chỗ) ===== -->
@@ -162,6 +179,7 @@
             <span class="pc-env-sub" id="pcCompiler">g++ · đang kiểm tra máy chủ…</span>
           </div>
           <div class="pc-actions">
+            <label class="pc-language-picker" for="pcLanguage"><span>Ngôn ngữ</span><select id="pcLanguage" aria-label="Ngôn ngữ chạy"><option value="cpp">C++17</option><option value="python">Python 3</option></select></label>
             <button class="pc-btn pc-btn-ghost pc-qref-btn" id="pcQuickRefToggle" type="button" aria-expanded="false" aria-controls="pcQref" title="Mở / đóng Tra cứu nhanh">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path><path d="M8 11h6M11 8v6"></path></svg>
               <span>Tra cứu nhanh</span>
@@ -275,7 +293,7 @@
           </div>
 
           <div class="pc-side" id="pcSide">
-            <section class="pc-pane pc-pane-input" id="pcInputPane" aria-label="Dữ liệu nhập cho chương trình (stdin)">
+            <section class="pc-pane pc-pane-input" id="pcInputPane" aria-label="Dữ liệu nhập cho chương trình (stdin)" hidden>
               <header class="pc-pane-head">
                 <span class="pc-pane-title">
                   <b>INPUT</b>
@@ -285,34 +303,37 @@
                 <span class="pc-pane-meta">
                   <span id="pcInputMeta">0 dòng · 0 ký tự</span>
                   <button type="button" class="pc-mini" id="pcClearInput" title="Xóa toàn bộ dữ liệu Input">Xóa Input</button>
+                  <button type="button" class="pc-mini" id="pcSampleInput" title="Điền input mẫu">Điền Input mẫu</button>
                 </span>
               </header>
-              <textarea id="pcStdin" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Nhập dữ liệu chương trình đọc từ cin / getline…&#10;Ví dụ:&#10;5 10" aria-label="Dữ liệu nhập (stdin) cho chương trình"></textarea>
-              <p class="pc-input-hint">Gửi nguyên văn trước khi chạy — giữ khoảng trắng, dòng trống và xuống dòng như khi gõ trong terminal. Đọc bằng <code>cin</code>, <code>cin &gt;&gt;</code>, <code>getline</code>; mỗi lần chạy cấp lại dữ liệu từ đầu.</p>
+              <textarea id="pcStdin" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Terminal nhận input trực tiếp khi chương trình chờ…" aria-label="Terminal input (dùng fallback khi thiếu xterm)"></textarea>
+              <p class="pc-input-hint">Có thể gõ trực tiếp trong Terminal khi chương trình chờ <code>cin</code> hoặc <code>input()</code>.</p>
             </section>
 
-            <section class="pc-pane pc-pane-output" id="pcOutputPane" aria-label="Kết quả chương trình">
+            <section class="pc-pane pc-pane-output" id="pcOutputPane" aria-label="Terminal tương tác">
               <header class="pc-pane-head pc-output-head">
                 <span class="pc-pane-title pc-tabs" role="tablist" aria-label="Các tab kết quả">
-                  <button type="button" class="pc-tab is-active" id="pcTabOutput" role="tab" aria-selected="true" aria-controls="pcConsole">Output</button>
+                  <button type="button" class="pc-tab is-active" id="pcTabOutput" role="tab" aria-selected="true" aria-controls="pcConsole">Terminal</button>
                   <button type="button" class="pc-tab" id="pcTabProblems" role="tab" aria-selected="false" aria-controls="pcProblemsView" tabindex="-1">Problems <span class="pc-tab-count" id="pcProblemsCount" hidden>0</span></button>
                   <span class="pc-status-chip" id="pcStatusChip" data-status="idle" role="status" aria-live="polite">Sẵn sàng</span>
                 </span>
                 <span class="pc-pane-meta">
+                  <button type="button" class="pc-mini" id="pcToggleMaxTerminal" title="Phóng to / thu gọn Terminal">Phóng to</button>
                   <button type="button" class="pc-mini" id="pcCopyOutput" title="Sao chép kết quả đang hiển thị">Sao chép</button>
-                  <button type="button" class="pc-mini" id="pcClearOutput" title="Xóa kết quả, giữ nguyên Input">Xóa</button>
+                  <button type="button" class="pc-mini" id="pcClearOutput" title="Xóa nội dung Terminal">Xóa</button>
                 </span>
               </header>
               <div class="pc-run-note" id="pcRunNote" hidden></div>
               <div class="pc-pane-body">
                 <div class="pc-console" id="pcConsole" role="tabpanel" aria-labelledby="pcTabOutput" tabindex="0">
+                  <div id="pcTerminal" class="pc-terminal" aria-label="Terminal tương tác" hidden></div>
                   <div class="pc-console-empty" id="pcConsoleEmpty">
                     <span class="pc-console-ico" aria-hidden="true">
                       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m7 8-4 4 4 4"></path><path d="m17 8 4 4-4 4"></path><path d="m14 4-4 16"></path></svg>
                     </span>
-                    <strong>Chưa chạy chương trình</strong>
-                    <p>Viết code ở bảng bên trái, nhập dữ liệu cho <code>cin</code> ở ô <b>INPUT</b> nếu cần, rồi nhấn <b>Chạy code</b> (F5).</p>
-                    <p class="pc-empty-steps"><span>1 · Soạn code</span><span>2 · Nhập Input</span><span>3 · Chạy code</span></p>
+                    <strong>Terminal sẵn sàng</strong>
+                    <p>Viết code C++ ở khung bên trái, sau đó nhấn <b>Chạy code</b> (F5) để biên dịch và nhập dữ liệu trực tiếp cho <code>cin</code> / <code>getline</code> ngay trong Terminal.</p>
+                    <p class="pc-empty-steps"><span>1 · Soạn code</span><span>2 · Nhấn F5</span><span>3 · Nhập &amp; xem kết quả</span></p>
                   </div>
                   <pre class="pc-out" id="pcOut" hidden></pre>
                   <pre class="pc-err" id="pcErr" hidden></pre>
@@ -348,6 +369,7 @@
   </div>
 
   <script src="assets/js/matrix.js"></script>
+  <script src="assets/js/profile-sync.js"></script>
   <script src="assets/js/quick-ref-data.js"></script>
   <script src="assets/vendor/codemirror5/codemirror.min.js"></script>
   <script src="assets/vendor/codemirror5/mode/clike/clike.min.js"></script>
@@ -361,6 +383,30 @@
   <script src="assets/vendor/codemirror5/addon/search/searchcursor.min.js"></script>
   <script src="assets/vendor/codemirror5/addon/search/search.min.js"></script>
   <script src="assets/vendor/codemirror5/addon/dialog/dialog.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/css/xterm.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/lib/xterm.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@xterm/addon-fit@0.10.0/lib/addon-fit.min.js"></script>
+  <script>
+    (function () {
+      var cfg = window.CODESKILL_CONFIG || {};
+      if (cfg.hasBackendConfigured) return;
+      var notice = document.getElementById('pcOriginNotice');
+      var noticeText = document.getElementById('pcOriginNoticeText');
+      var openButton = document.getElementById('pcOpenCanonical');
+      var tunnelButton = document.getElementById('pcSetTunnelApi');
+      if (notice) notice.hidden = false;
+      if (noticeText && cfg.backendHint) noticeText.textContent = cfg.backendHint();
+      if (openButton) openButton.addEventListener('click', function () {
+        location.href = 'http://127.0.0.1:8787/practice.html';
+      });
+      if (tunnelButton) tunnelButton.addEventListener('click', function () {
+        var val = window.prompt('Nhập URL Cloudflare Tunnel đang trỏ tới server.py (ví dụ: https://abc-xyz.trycloudflare.com). Để trống để xóa cấu hình:', cfg.API_BASE || '');
+        if (val === null) return;
+        if (cfg.setApiBase) cfg.setApiBase(val);
+        location.reload();
+      });
+    })();
+  </script>
   <script src="assets/js/practice.js"></script>
 </body>
 </html>

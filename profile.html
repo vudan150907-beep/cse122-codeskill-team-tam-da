@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CodeSkill — Hồ sơ cá nhân</title>
+  <meta name="description" content="Hồ sơ cá nhân và thống kê hoạt động học tập, chia sẻ cộng đồng của thành viên CodeSkill." />
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A1410'/%3E%3Crect x='1' y='1' width='62' height='62' rx='13' fill='none' stroke='%23365314' stroke-width='2'/%3E%3Ctext x='32' y='43' font-family='Consolas,monospace' font-size='22' font-weight='bold' text-anchor='middle' fill='%23A3E635'%3E%26lt;/%26gt;%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;700;800&family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" />
+  <link rel="stylesheet" href="assets/css/base.css" />
+  <link rel="stylesheet" href="assets/css/home.css" />
+  <link rel="stylesheet" href="assets/css/community.css" />
+  <link rel="stylesheet" href="assets/css/profile.css" />
+</head>
+<body class="home-body">
+
+  <div id="matrix" aria-hidden="true"></div>
+  <div class="mx-veil" aria-hidden="true"></div>
+
+  <header class="home-head" id="homeHead">
+    <div class="wrap home-head-inner">
+      <a class="brand" href="home.html" aria-label="CodeSkill — trang chủ">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="14" viewBox="0 0 11 8" fill="#A3E635" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2 0h1v1H2V0zm6 0h1v1H8V0zM3 1h1v1H3V1zm4 0h1v1H7V1zM2 2h7v1H2V2zM1 3h2v1H1V3zm3 0h3v1H4V3zm4 0h2v1H8V3zM0 4h11v1H0V4zM0 5h1v2H0V5zm2 0h7v1H2V5zm8 0h1v2h-1V5zM2 6h1v1H2V6zm6 0h1v1H8V6zM3 7h2v1H3V7zm3 0h2v1H6V7z" />
+          </svg>
+        </span>
+        <span class="brand-name">CODESKILL <span class="brand-sep">·</span> CSE122</span>
+      </a>
+
+      <nav class="hnav" id="homeNav" aria-label="Điều hướng CodeSkill">
+        <a href="theory.html">Lộ trình</a>
+        <a href="home.html#tra-cuu-nhanh">Tra cứu nhanh</a>
+        <a href="practice.html">Luyện code</a>
+        <a href="quiz.html">Đấu trường</a>
+        <a href="bai-tap.html">Bài tập</a>
+        <a href="community.html">Cộng đồng</a>
+      </nav>
+
+      <div class="home-actions">
+        <div class="user-chip" id="userChip" title="Phiên đăng nhập">
+          <span class="user-avatar" id="userInitials" aria-hidden="true">?</span>
+          <span class="user-meta">
+            <b id="userName">Khách</b>
+            <span id="userRole">Chưa đăng nhập</span>
+          </span>
+        </div>
+
+        <a class="cm-btn cm-btn-primary cm-btn-sm" id="loginCta" href="login.html" hidden>Đăng nhập</a>
+
+        <button class="btn-logout" id="logoutBtn" type="button" title="Đăng xuất khỏi phiên hiện tại" hidden>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <path d="m16 17 5-5-5-5" />
+            <path d="M21 12H9" />
+          </svg>
+          <span>Đăng xuất</span>
+        </button>
+
+        <button class="icon-btn nav-burger" id="navBurger" type="button" aria-label="Mở menu" aria-expanded="false" aria-controls="homeNav">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="pf-main" id="pfMain" tabindex="-1">
+    <div class="pf-wrap" id="pfContainer">
+      <div class="pf-card pf-section cm-empty">Đang tải hồ sơ thành viên...</div>
+    </div>
+  </main>
+
+  <!-- LIGHTBOX XEM AVATAR LỚN -->
+  <div class="cm-modal" id="avatarLightboxModal" hidden role="dialog" aria-modal="true" aria-label="Xem ảnh đại diện">
+    <button class="cm-btn cm-btn-sm cm-lightbox-close" id="closeAvatarLightboxBtn" type="button">Đóng ✕</button>
+    <div class="pf-lightbox-box">
+      <div id="avatarLightboxContent"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;" id="avatarLightboxOwnerActions" hidden>
+        <button class="cm-btn cm-btn-primary" id="lbChangeAvatarBtn" type="button">Thay đổi ảnh đại diện</button>
+        <button class="cm-btn cm-btn-danger" id="lbDeleteAvatarBtn" type="button">Xóa ảnh đại diện</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CẮT & CẬP NHẬT ẢNH ĐẠI DIỆN -->
+  <div class="cm-modal" id="avatarCropModal" hidden role="dialog" aria-modal="true" aria-labelledby="avatarCropTitle">
+    <div class="cm-modal-box is-sm">
+      <div class="cm-modal-head">
+        <h3 id="avatarCropTitle">Cập nhật ảnh đại diện</h3>
+        <button class="cm-btn cm-btn-ghost cm-btn-sm" id="closeCropModalBtn" type="button">✕</button>
+      </div>
+      <div class="cm-modal-body">
+        <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+          <label class="cm-btn cm-btn-sm cm-btn-primary">
+            Chọn ảnh từ thiết bị
+            <input type="file" id="avatarFileInput" accept="image/png,image/jpeg,image/webp" hidden />
+          </label>
+          <button class="cm-btn cm-btn-sm" type="button" id="cropShapeCircleBtn">Khung tròn</button>
+          <button class="cm-btn cm-btn-sm" type="button" id="cropShapeSquareBtn">Khung vuông</button>
+        </div>
+
+        <div class="pf-crop-stage" id="cropStage">
+          <canvas id="cropCanvas" width="300" height="300"></canvas>
+          <div class="pf-crop-mask is-circle" id="cropMask"></div>
+        </div>
+
+        <div class="pf-crop-controls">
+          <div class="cm-field">
+            <label for="cropZoomSlider">Thu phóng &amp; Kéo ảnh để căn chỉnh</label>
+            <input type="range" id="cropZoomSlider" min="1" max="3" step="0.05" value="1" />
+          </div>
+          <div class="cm-mini-sub" style="text-align:center;">Hỗ trợ JPG, JPEG, PNG, WEBP (tự động tối ưu 400×400 px).</div>
+        </div>
+      </div>
+      <div class="cm-modal-foot">
+        <button class="cm-btn cm-btn-danger cm-btn-sm" id="cropResetDefaultBtn" type="button" style="margin-right:auto;">Xóa ảnh</button>
+        <button class="cm-btn" id="cancelCropBtn" type="button">Hủy</button>
+        <button class="cm-btn cm-btn-primary" id="saveCroppedAvatarBtn" type="button" disabled>Lưu ảnh đại diện</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CHỈNH SỬA HỒ SƠ -->
+  <div class="cm-modal" id="editProfileModal" hidden role="dialog" aria-modal="true" aria-labelledby="editProfileTitle">
+    <div class="cm-modal-box">
+      <div class="cm-modal-head">
+        <h3 id="editProfileTitle">Chỉnh sửa hồ sơ cá nhân</h3>
+        <button class="cm-btn cm-btn-ghost cm-btn-sm" id="closeEditProfileBtn" type="button">✕</button>
+      </div>
+      <form id="editProfileForm" class="cm-modal-body">
+        <div class="cm-form-grid">
+          <div class="cm-field">
+            <label for="epName">Họ và tên *</label>
+            <input class="cm-input" id="epName" required maxlength="100" placeholder="Ví dụ: Phạm Thị Dung" />
+          </div>
+          <div class="cm-field">
+            <label for="epStudentId">Mã sinh viên *</label>
+            <input class="cm-input" id="epStudentId" required maxlength="30" placeholder="Ví dụ: 22520001" />
+          </div>
+        </div>
+
+        <div class="cm-form-grid">
+          <div class="cm-field">
+            <label for="epClass">Lớp</label>
+            <input class="cm-input" id="epClass" maxlength="60" placeholder="Ví dụ: 67CNTT1" />
+          </div>
+          <div class="cm-field">
+            <label for="epSchool">Trường</label>
+            <input class="cm-input" id="epSchool" maxlength="120" placeholder="Ví dụ: Đại học Thủy Lợi" />
+          </div>
+        </div>
+
+        <div class="cm-form-grid">
+          <div class="cm-field">
+            <label for="epEmail">Email liên hệ</label>
+            <input class="cm-input" id="epEmail" type="email" maxlength="120" placeholder="sinhvien@student.edu.vn" />
+          </div>
+          <div class="cm-field">
+            <label for="epGithub">Link GitHub</label>
+            <input class="cm-input" id="epGithub" type="url" maxlength="200" placeholder="https://github.com/ten-cua-ban" />
+          </div>
+        </div>
+
+        <div class="cm-field">
+          <label for="epBio">Giới thiệu bản thân</label>
+          <textarea class="cm-textarea" id="epBio" rows="3" maxlength="400" placeholder="Định hướng học tập, ngôn ngữ lập trình yêu thích..."></textarea>
+        </div>
+
+        <div class="cm-field">
+          <label for="epInterests">Chủ đề quan tâm (cách nhau bởi dấu phẩy)</label>
+          <input class="cm-input" id="epInterests" placeholder="cpp, giai-thuat, web" />
+        </div>
+      </form>
+      <div class="cm-modal-foot">
+        <button class="cm-btn" id="cancelEditProfileBtn" type="button">Hủy</button>
+        <button class="cm-btn cm-btn-primary" id="saveEditProfileBtn" type="submit" form="editProfileForm">Lưu thay đổi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CÀI ĐẶT QUYỀN RIÊNG TƯ -->
+  <div class="cm-modal" id="privacyModal" hidden role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
+    <div class="cm-modal-box is-sm">
+      <div class="cm-modal-head">
+        <h3 id="privacyTitle">Cài đặt quyền riêng tư hồ sơ</h3>
+        <button class="cm-btn cm-btn-ghost cm-btn-sm" id="closePrivacyBtn" type="button">✕</button>
+      </div>
+      <form id="privacyForm" class="cm-modal-body">
+        <label class="pf-priv-row">
+          <div>
+            <strong>Công khai hồ sơ</strong>
+            <span>Cho phép thành viên khác xem hồ sơ và bài viết của bạn</span>
+          </div>
+          <input class="pf-switch" type="checkbox" id="pvPublic" />
+        </label>
+        <label class="pf-priv-row">
+          <div>
+            <strong>Hiển thị Mã sinh viên</strong>
+            <span>Cho phép hiển thị mã sinh viên với người xem khác</span>
+          </div>
+          <input class="pf-switch" type="checkbox" id="pvStudentId" />
+        </label>
+        <label class="pf-priv-row">
+          <div>
+            <strong>Hiển thị Lớp và Trường</strong>
+            <span>Hiển thị thông tin lớp học và trường đang theo học</span>
+          </div>
+          <input class="pf-switch" type="checkbox" id="pvClassSchool" />
+        </label>
+        <label class="pf-priv-row">
+          <div>
+            <strong>Hiển thị liên kết GitHub</strong>
+            <span>Cho phép mọi người truy cập trang GitHub của bạn</span>
+          </div>
+          <input class="pf-switch" type="checkbox" id="pvGithub" />
+        </label>
+        <label class="pf-priv-row">
+          <div>
+            <strong>Hiển thị Email</strong>
+            <span>Mặc định ẩn để bảo vệ email cá nhân của bạn</span>
+          </div>
+          <input class="pf-switch" type="checkbox" id="pvEmail" />
+        </label>
+      </form>
+      <div class="cm-modal-foot">
+        <button class="cm-btn" id="cancelPrivacyBtn" type="button">Hủy</button>
+        <button class="cm-btn cm-btn-primary" type="submit" form="privacyForm">Lưu cài đặt</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="coverFileInput" accept="image/png,image/jpeg,image/webp" hidden />
+  <div class="cm-toast" id="cmToast" hidden role="status" aria-live="polite"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/validation.js"></script>
+  <script src="assets/js/auth-service.js"></script>
+  <script src="assets/js/profile-sync.js"></script>
+  <script src="assets/js/matrix.js"></script>
+  <script src="assets/js/profile.js"></script>
+</body>
+</html>

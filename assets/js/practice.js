@@ -9,11 +9,7 @@
   'use strict';
 
   var session = window.AuthService && AuthService.getSession();
-  if (!session || !session.user) {
-    window.location.replace('login.html');
-    return;
-  }
-  var user = session.user;
+  var user = (session && session.user) ? session.user : { user_id: 'guest', identity: 'guest', name: 'Khách', role: 'guest' };
   var ROLE_LABELS = window.CSValidation ? CSValidation.ROLE_LABELS : {};
 
   /* ---------- Header: người dùng, đăng xuất, menu mobile ---------- */
@@ -36,8 +32,9 @@
   var logoutBtn = document.getElementById('logoutBtn');
   if (logoutBtn) {
     logoutBtn.addEventListener('click', function () {
-      AuthService.logout();
-      window.location.replace('login.html');
+      var go = function () { window.location.replace('login.html'); };
+      if (window.AuthService) Promise.resolve(AuthService.logout()).then(go, go);
+      else go();
     });
   }
 
@@ -103,8 +100,12 @@
   var engineEl = document.getElementById('pcEditorEngine');
   var footHintEl = document.getElementById('pcFootHint');
   var stdinEl = document.getElementById('pcStdin');
+  var languageSelect = document.getElementById('pcLanguage');
+  var activeLanguage = 'cpp';
   var inputMetaEl = document.getElementById('pcInputMeta');
   var clearInputBtn = document.getElementById('pcClearInput');
+  var sampleInputBtn = document.getElementById('pcSampleInput');
+  var inputPaneEl = document.getElementById('pcInputPane');
   var runBtn = document.getElementById('pcRun');
   var runLabel = document.getElementById('pcRunLabel');
   var stopBtn = document.getElementById('pcStopBtn');
@@ -157,7 +158,7 @@
   /* ---------- Lưu trữ theo người dùng ---------- */
   var STORAGE_KEY = 'baitaplon.codeskill.practice.v1';
   function userKey() {
-    return String(user.identity || user.name || 'anonymous');
+    return String(user.user_id || user.identity || 'guest');
   }
   function readStore() {
     try {
@@ -314,9 +315,19 @@
      TRÌNH SOẠN THẢO — Monaco Editor (chính) / CodeMirror 5 (dự phòng)
      Cùng một adapter API để phần còn lại không phụ thuộc engine.
      ============================================================ */
-  var initialCode = typeof stored.code === 'string' ? stored.code : SAMPLE;
+  var pendingPractice = window.CSDraftVault && window.CSDraftVault.consumePendingReturn('practice');
+  var initialCode = (pendingPractice && typeof pendingPractice.code === 'string')
+    ? pendingPractice.code
+    : (typeof stored.code === 'string' ? stored.code : SAMPLE);
+  if (pendingPractice && typeof pendingPractice.code === 'string') {
+    persistRecord({ code: initialCode, updatedAt: Date.now() });
+  }
   codeTextarea.value = initialCode;
   stdinEl.value = typeof stored.stdin === 'string' ? stored.stdin : '';
+
+  window.CSBeforeLoginStash = function () {
+    if (window.CSDraftVault) window.CSDraftVault.stashPendingReturn('practice', 'main', getCode());
+  };
 
   var editor = null;
   var editorEngine = '';
@@ -384,6 +395,7 @@
       capabilities: { minimap: false },
       getValue: function () { return cm.getValue(); },
       setValue: function (v) { cm.setValue(v); },
+      setLanguage: function (lang) { cm.setOption('mode', lang === 'cpp' ? 'text/x-c++src' : 'text/plain'); },
       focus: function () { cm.focus(); },
       onChange: function (cb) { changeCbs.push(cb); },
       onCursor: function (cb) { cursorCbs.push(cb); },
@@ -796,6 +808,7 @@
       capabilities: { minimap: true },
       getValue: function () { return model.getValue(); },
       setValue: function (v) { model.setValue(v); },
+      setLanguage: function (lang) { m.editor.setModelLanguage(model, lang === 'python' ? 'python' : 'cpp'); },
       focus: function () { ed.focus(); },
       onChange: function (cb) { changeCbs.push(cb); },
       onCursor: function (cb) { cursorCbs.push(cb); },
@@ -1155,6 +1168,7 @@
       toast('Chương trình đang chạy — hãy dừng trước khi xóa kết quả.', true);
       return;
     }
+    if (terminalInstance && !document.getElementById('pcTerminal').hidden) terminalInstance.clear();
     lastResult = null;
     setStatus('idle', 'Sẵn sàng');
     if (timingEl) {
@@ -1185,6 +1199,8 @@
     }
     if (typeof d.runMs === 'number') parts.push('chạy ' + fmtSec(d.runMs));
     else if (typeof d.durationMs === 'number') parts.push('tổng ' + fmtSec(d.durationMs));
+    if (typeof d.memory === 'number' && d.memory > 0) parts.push(Math.round(d.memory / 1024) + ' MB');
+    if (typeof d.exitCode === 'number') parts.push('exit ' + d.exitCode);
     if (!opts.reused && opts.completedAt) parts.push('hoàn tất ' + clockOf(opts.completedAt));
     return parts.join(' · ');
   }
@@ -1267,6 +1283,12 @@
   }
 
   function copyOutput() {
+    if (terminalInstance && !document.getElementById('pcTerminal').hidden) {
+      var selection = terminalInstance.getSelection();
+      if (selection) copyText(selection, 'Đã sao chép terminal.');
+      else toast('Chọn văn bản trong terminal rồi nhấn Sao chép.', true);
+      return;
+    }
     if (running) {
       toast('Chương trình đang chạy — kết quả sẽ sẵn sàng khi chạy xong.', true);
       return;
@@ -1315,7 +1337,8 @@
   var running = false;
   var activeRun = null;
   var runSeq = 0;
-  var JUDGE0_API = 'https://ce.judge0.com';
+  var runtimeConfig = window.CODESKILL_CONFIG || {};
+  var JUDGE0_API = runtimeConfig.judge0Url || 'https://ce.judge0.com';
   var apiProvider = 'local';          /* 'local' | 'judge0' */
   var providerKnown = false;
   var resultCache = {};
@@ -1330,7 +1353,7 @@
     }
     if (!running && runLabel) runLabel.textContent = 'Chạy code';
     if (stopBtn) {
-      stopBtn.hidden = !(running && activeRun && activeRun.canStop);
+      stopBtn.hidden = !(running && (terminalSocket || (activeRun && activeRun.canStop)));
       stopBtn.disabled = !!(activeRun && activeRun.stopRequested);
     }
     if (restartBtn) restartBtn.disabled = running;
@@ -1432,6 +1455,11 @@
       try { messageText = normalizeText(b64decodeUtf8(d.message)); } catch (err) { messageText = normalizeText(d.message); }
     }
     var base = { durationMs: Math.max(0, Math.round(performance.now() - startedAt)) };
+    if (/memory limit|memory exceeded/i.test(desc)) {
+      base.status = 'memory_limit_exceeded';
+      base.message = desc;
+      return base;
+    }
     if (typeof polls === 'number') base.polls = polls;
     if (st.id === 3) {
       base.status = 'success';
@@ -1484,12 +1512,12 @@
     var startedAt = performance.now();
     var body = {
       source_code: b64encodeUtf8(code),
-      language_id: 54,
+      language_id: activeLanguage === 'python' ? 71 : 54,
       stdin: b64encodeUtf8(stdin),
       cpu_time_limit: 5,
       wall_time_limit: 10,
       memory_limit: 262144,
-      compiler_options: '-std=c++17'
+      compiler_options: activeLanguage === 'python' ? '' : '-std=c++17'
     };
     function abortError() {
       var e = new Error('Aborted');
@@ -1664,7 +1692,7 @@
     }
     showPending('Đang biên dịch và chạy chương trình…');
 
-    var runner = apiProvider === 'judge0' ? runJudge0 : runLocal;
+    var runner = activeLanguage === 'python' || apiProvider === 'judge0' ? runJudge0 : runLocal;
     runner(code, stdin, {
       signal: controller ? controller.signal : undefined,
       onPhase: function (phase, data) {
@@ -1693,7 +1721,138 @@
     });
   }
 
-  function runCode(force) {
+  var terminalSocket = null;
+  var terminalInstance = null;
+  var terminalFit = null;
+  var terminalAttemptFailed = false;
+  var terminalUserStopped = false;
+  function setInteractiveMode(enabled) {
+    if (inputPaneEl) {
+      inputPaneEl.hidden = !!enabled;
+      inputPaneEl.style.display = enabled ? 'none' : '';
+    }
+    var terminalHost = document.getElementById('pcTerminal');
+    if (!enabled && terminalAttemptFailed && terminalHost) terminalHost.hidden = true;
+    var hint = document.querySelector('.pc-runbar-hint');
+    if (hint) hint.textContent = enabled ? 'Terminal tương tác · Ctrl+C dừng / sao chép · F5 chạy' : 'F5 / Ctrl+Enter chạy · Ctrl+S lưu · Ctrl+F tìm';
+  }
+  function showTerminalFallback() {
+    if (terminalAttemptFailed) return;
+    terminalAttemptFailed = true;
+    if (terminalSocket) { var failedSocket = terminalSocket; terminalSocket = null; try { failedSocket.close(); } catch (_) {} }
+    running = false;
+    updateRunButtons();
+    setInteractiveMode(false);
+    setStatus('idle', 'Terminal không khả dụng');
+    if (runLabel) runLabel.textContent = 'Chạy code';
+    if (runNoteEl) {
+      runNoteEl.replaceChildren();
+      var retry = document.createElement('button');
+      retry.type = 'button'; retry.className = 'pc-terminal-fallback'; retry.textContent = 'Thử lại Terminal';
+      retry.addEventListener('click', function () { runNoteEl.hidden = true; runNoteEl.classList.remove('is-fallback'); runInteractiveTerminal(editor ? editor.getValue() : codeTextarea.value); });
+      var batch = document.createElement('button');
+      batch.type = 'button'; batch.className = 'pc-terminal-fallback'; batch.textContent = 'Dùng Judge0 (stdin)';
+      batch.addEventListener('click', function () { runNoteEl.hidden = true; runNoteEl.classList.remove('is-fallback'); apiProvider = 'judge0'; providerKnown = true; runCode(false, true); });
+      runNoteEl.append(retry, batch); runNoteEl.hidden = false; runNoteEl.classList.add('is-fallback');
+    }
+  }
+  function runInteractiveTerminal(code) {
+    if (running) return;
+    running = true;
+    terminalAttemptFailed = false;
+    terminalUserStopped = false;
+    setInteractiveMode(true);
+    if (runNoteEl) { runNoteEl.hidden = true; runNoteEl.classList.remove('is-fallback'); }
+    updateRunButtons();
+    setOutputTab('output');
+    clearProblems();
+    if (consoleEmpty) consoleEmpty.hidden = true;
+    if (outEl) outEl.hidden = true;
+    if (errEl) errEl.hidden = true;
+    var host = document.getElementById('pcTerminal');
+    if (!window.Terminal || !window.FitAddon || !host) {
+      showTerminalFallback();
+      return;
+    }
+    host.hidden = false;
+    if (terminalSocket) { try { terminalSocket.close(); } catch (_) {} }
+    if (terminalInstance) terminalInstance.dispose();
+    terminalInstance = new Terminal({ convertEol: true, cursorBlink: true, fontFamily: 'Consolas, "JetBrains Mono", monospace', fontSize: 13, theme: { background: '#080b0a', foreground: '#d7e2da', cursor: '#a3e635' }, allowProposedApi: true });
+    terminalFit = new FitAddon.FitAddon(); terminalInstance.loadAddon(terminalFit); terminalInstance.open(host);
+    try { terminalFit.fit(); } catch (_) {}
+    terminalInstance.attachCustomKeyEventHandler(function (ev) { if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'c' && terminalInstance.hasSelection()) { navigator.clipboard && navigator.clipboard.writeText(terminalInstance.getSelection()); return false; } return true; });
+    terminalInstance.writeln('\x1b[90mĐang kết nối terminal…\x1b[0m');
+    if (location.protocol === 'file:') { showTerminalFallback(); return; }
+    var wsUrl = (runtimeConfig && (runtimeConfig.WS_URL || runtimeConfig.terminalWsUrl)) || window.TERMINAL_WS_URL || '/api/terminal';
+    if (!wsUrl || (runtimeConfig && runtimeConfig.isRemoteStatic)) { showTerminalFallback(); return; }
+    var resolvedWsUrl = new URL(wsUrl, location.href);
+    if (resolvedWsUrl.protocol === 'http:') resolvedWsUrl.protocol = 'ws:';
+    if (resolvedWsUrl.protocol === 'https:') resolvedWsUrl.protocol = 'wss:';
+    var ws;
+    try { ws = new WebSocket(resolvedWsUrl.href); terminalSocket = ws; }
+    catch (_) { showTerminalFallback(); return; }
+    var connectionTimer = window.setTimeout(showTerminalFallback, runtimeConfig.connectTimeoutMs || 2500);
+    var gotTerminalMessage = false;
+    var terminalExited = false;
+    ws.onopen = function () { setStatus('compiling', activeLanguage === 'python' ? 'Đang khởi động Python…' : 'Đang biên dịch…'); if (runLabel) runLabel.textContent = 'Đang chạy…'; ws.send(JSON.stringify({ type: 'start', code: code, language: activeLanguage, cols: terminalInstance.cols, rows: terminalInstance.rows })); };
+    ws.onmessage = function (ev) { var m; try { m = JSON.parse(ev.data); } catch (_) { return; }
+      gotTerminalMessage = true; window.clearTimeout(connectionTimer);
+      if (m.type === 'phase') { setStatus(m.phase === 'running' ? 'running' : 'compiling', m.message); terminalInstance.writeln('\x1b[90m' + m.message + '\x1b[0m'); if (m.phase === 'running') { try { terminalInstance.focus(); } catch (_) {} } }
+      else if (m.type === 'output') terminalInstance.write(m.data);
+      else if (m.type === 'error') { showTerminalFallback(); }
+      else if (m.type === 'exit') { terminalExited = true; var exitLabel = m.status === 'timeout' ? 'Hết thời gian' : m.status === 'output_limit' ? 'Output quá giới hạn' : 'Đã kết thúc'; terminalInstance.writeln('\r\n\x1b[90m[' + exitLabel + ' · exit ' + m.code + ']\x1b[0m'); running = false; updateRunButtons(); setStatus(m.code === 0 ? 'success' : 'error', exitLabel); if (runLabel) runLabel.textContent = 'Chạy code'; terminalSocket = null; }
+    };
+    ws.onerror = function () { window.clearTimeout(connectionTimer); if (!terminalUserStopped) showTerminalFallback(); };
+    ws.onclose = function () { window.clearTimeout(connectionTimer); if (!terminalExited && !terminalAttemptFailed && !terminalUserStopped) showTerminalFallback(); if (terminalSocket === ws) { terminalSocket = null; running = false; updateRunButtons(); } };
+    terminalInstance.onData(function (data) {
+      if (ws.readyState !== WebSocket.OPEN || terminalExited) return;
+      for (var i = 0; i < data.length; i++) {
+        var ch = data[i];
+        if (ch === '\x03') {
+          stopRun();
+          return;
+        }
+        if (ch === '\r' || ch === '\n') {
+          if (ch === '\n' && i > 0 && data[i - 1] === '\r') continue;
+          terminalInstance.write('\r\n');
+          ws.send(JSON.stringify({ type: 'stdin', data: (terminalInstance._csLineBuf || '') + '\n' }));
+          terminalInstance._csLineBuf = '';
+        } else if (ch === '\x7f' || ch === '\b') {
+          var buf = terminalInstance._csLineBuf || '';
+          if (buf.length > 0) {
+            terminalInstance._csLineBuf = buf.slice(0, -1);
+            terminalInstance.write('\b \b');
+          }
+        } else if (ch.charCodeAt(0) >= 32 || ch === '\t') {
+          terminalInstance._csLineBuf = (terminalInstance._csLineBuf || '') + ch;
+          terminalInstance.write(ch);
+        }
+      }
+    });
+    window.addEventListener('resize', function () { if (terminalFit) try { terminalFit.fit(); if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'resize', cols: terminalInstance.cols, rows: terminalInstance.rows })); } catch (_) {} });
+  }
+
+  (function wireTerminalToolbar() {
+    var maxBtn = document.getElementById('pcToggleMaxTerminal');
+    var wsEl = document.querySelector('.pc-workspace');
+    if (maxBtn && wsEl) {
+      maxBtn.addEventListener('click', function () {
+        var isMax = wsEl.classList.toggle('is-terminal-maximized');
+        maxBtn.textContent = isMax ? 'Thu gọn' : 'Phóng to';
+        if (terminalFit) { try { terminalFit.fit(); } catch (_) {} }
+        if (editor && editor.layout) { try { editor.layout(); } catch (_) {} }
+      });
+    }
+    if (clearOutputBtn) {
+      clearOutputBtn.addEventListener('click', function () {
+        if (terminalInstance) {
+          try { terminalInstance.clear(); } catch (_) {}
+        }
+      });
+    }
+  })();
+
+  function runCode(force, forceBatch) {
     if (running) return;
     if (!editor) {
       toast('Trình soạn thảo đang tải, vui lòng thử lại sau giây lát.', true);
@@ -1705,6 +1864,9 @@
       editor.focus();
       return;
     }
+    if (!forceBatch) { runInteractiveTerminal(code); return; }
+    setInteractiveMode(false);
+    if (/getline\s*\(\s*cin\s*,/.test(code)) toast('getline(cin, ...) giữ nguyên khoảng trắng và xuống dòng trong stdin.', false);
     var stdin = stdinEl.value;
     if (providerKnown) {
       executeRun(code, stdin, !!force);
@@ -1727,6 +1889,7 @@
   }
 
   function stopRun() {
+    if (terminalSocket) { terminalUserStopped = true; try { terminalSocket.send(JSON.stringify({ type: 'stop' })); terminalSocket.close(); } catch (_) {} terminalSocket = null; running = false; updateRunButtons(); setStatus('idle', 'Đã dừng'); return; }
     if (!running || !activeRun) return;
     if (activeRun.provider !== 'local' || !activeRun.canStop || !activeRun.runId) return;
     if (activeRun.stopRequested) return;
@@ -1753,6 +1916,13 @@
   }
 
   if (runBtn) runBtn.addEventListener('click', function () { runCode(false); });
+  if (languageSelect) languageSelect.addEventListener('change', function () {
+    activeLanguage = languageSelect.value === 'python' ? 'python' : 'cpp';
+    if (editor && editor.setLanguage) editor.setLanguage(activeLanguage);
+    var chip = document.getElementById('pcSbLang');
+    if (chip) chip.textContent = activeLanguage === 'python' ? 'Python 3' : 'C++17';
+    if (compilerEl) compilerEl.textContent = activeLanguage === 'python' ? 'Python 3 · local/Docker/Judge0' : 'g++ · local/Docker/Judge0';
+  });
   if (restartBtn) restartBtn.addEventListener('click', function () { runCode(true); });
   if (stopBtn) stopBtn.addEventListener('click', stopRun);
 
@@ -1803,14 +1973,19 @@
         return 'judge0';
       })
       .catch(function () {
-        setCompilerBadge(false, 'Chưa kết nối máy chủ biên dịch',
-          'Không có server riêng và không kết nối được ce.judge0.com. Chạy "python server/server.py" để dùng g++ trên máy.');
+        var hint = (runtimeConfig && typeof runtimeConfig.backendHint === 'function')
+          ? runtimeConfig.backendHint()
+          : 'Không có server riêng và không kết nối được ce.judge0.com. Chạy "python server/server.py" để dùng g++ trên máy.';
+        setCompilerBadge(false, 'Chưa kết nối máy chủ biên dịch', hint);
         providerKnown = true;
         return 'judge0';
       });
   }
 
   function detectProvider() {
+    if (runtimeConfig && runtimeConfig.isRemoteStatic) {
+      return useJudge0('đang mở bản tĩnh trên GitHub Pages (chưa nối ?api= tunnel)');
+    }
     var ctrl = window.AbortController ? new AbortController() : null;
     var timer = window.setTimeout(function () { if (ctrl) ctrl.abort(); }, 3000);
     return fetch('/api/health', { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
@@ -1997,6 +2172,11 @@
   if (findBtn) findBtn.addEventListener('click', function () { if (editor) editor.find(); });
   if (fullscreenBtn) fullscreenBtn.addEventListener('click', function () { setFullscreen(!app.classList.contains('is-fullscreen')); });
   if (clearInputBtn) clearInputBtn.addEventListener('click', clearInput);
+  if (sampleInputBtn) sampleInputBtn.addEventListener('click', function () {
+    stdinEl.value = '2 3\n';
+    stdinEl.dispatchEvent(new Event('input', { bubbles: true }));
+    stdinEl.focus();
+  });
   if (toolbarMoreBtn) {
     toolbarMoreBtn.addEventListener('click', function () {
       var expanded = !toolbarEl.classList.contains('is-expanded');

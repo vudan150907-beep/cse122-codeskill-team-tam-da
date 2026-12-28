@@ -4,23 +4,26 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>CodeSkill — Đang mở…</title>
+  <script src="assets/js/config.js"></script>
   <script src="assets/js/validation.js"></script>
   <script src="assets/js/auth-service.js"></script>
   <script>
-    // Điều hướng theo phiên: có phiên hợp lệ → trang chủ, chưa có → đăng nhập.
     (function () {
-      var hasSession = false;
-      try {
-        hasSession = !!(window.AuthService && AuthService.getSession());
-      } catch (err) {
-        hasSession = false;
+      var qs = window.location.search || '';
+      if (window.AuthService && typeof AuthService.ready === 'function') {
+        AuthService.ready().then(function () {
+          window.location.replace('home.html' + qs);
+        }, function () {
+          window.location.replace('home.html' + qs);
+        });
+      } else {
+        window.location.replace('home.html' + qs);
       }
-      window.location.replace(hasSession ? 'home.html' : 'login.html');
     })();
   </script>
-  <noscript><meta http-equiv="refresh" content="0; url=login.html" /></noscript>
+  <noscript><meta http-equiv="refresh" content="0; url=home.html" /></noscript>
 </head>
 <body>
-  <p>Đang mở CodeSkill… <a href="login.html">trang đăng nhập</a>.</p>
+  <p>Đang mở CodeSkill… <a href="home.html">Trang chủ</a> · <a href="login.html">Đăng nhập</a>.</p>
 </body>
 </html>

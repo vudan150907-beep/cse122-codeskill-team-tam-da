@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CodeSkill — Cộng đồng lập trình</title>
+  <meta name="description" content="Cộng đồng CodeSkill (CSE122) — diễn đàn chia sẻ kiến thức lập trình, mã nguồn, video, tài liệu và thảo luận." />
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A1410'/%3E%3Crect x='1' y='1' width='62' height='62' rx='13' fill='none' stroke='%23365314' stroke-width='2'/%3E%3Ctext x='32' y='43' font-family='Consolas,monospace' font-size='22' font-weight='bold' text-anchor='middle' fill='%23A3E635'%3E%26lt;/%26gt;%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;700;800&family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" />
+  <link rel="stylesheet" href="assets/css/base.css" />
+  <link rel="stylesheet" href="assets/css/home.css" />
+  <link rel="stylesheet" href="assets/css/community.css" />
+</head>
+<body class="home-body community-body">
+
+  <div id="matrix" aria-hidden="true"></div>
+  <div class="mx-veil" aria-hidden="true"></div>
+
+  <header class="home-head" id="homeHead">
+    <div class="wrap home-head-inner">
+      <a class="brand" href="home.html" aria-label="CodeSkill — trang chủ">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="14" viewBox="0 0 11 8" fill="#A3E635" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2 0h1v1H2V0zm6 0h1v1H8V0zM3 1h1v1H3V1zm4 0h1v1H7V1zM2 2h7v1H2V2zM1 3h2v1H1V3zm3 0h3v1H4V3zm4 0h2v1H8V3zM0 4h11v1H0V4zM0 5h1v2H0V5zm2 0h7v1H2V5zm8 0h1v2h-1V5zM2 6h1v1H2V6zm6 0h1v1H8V6zM3 7h2v1H3V7zm3 0h2v1H6V7z" />
+          </svg>
+        </span>
+        <span class="brand-name">CODESKILL <span class="brand-sep">·</span> CSE122</span>
+      </a>
+
+      <nav class="hnav" id="homeNav" aria-label="Điều hướng CodeSkill">
+        <a href="theory.html">Lộ trình</a>
+        <a href="home.html#tra-cuu-nhanh">Tra cứu nhanh</a>
+        <a href="practice.html">Luyện code</a>
+        <a href="quiz.html">Đấu trường</a>
+        <a href="bai-tap.html">Bài tập</a>
+        <a href="community.html" class="is-active" aria-current="page">Cộng đồng</a>
+      </nav>
+
+      <div class="home-actions">
+        <div class="cm-notif-wrap" id="notifWrap">
+          <button class="cm-notif-btn" id="notifBtn" type="button" aria-label="Thông báo cộng đồng" aria-expanded="false" title="Thông báo">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
+            <span class="cm-notif-badge" id="notifBadge" hidden>0</span>
+          </button>
+          <div class="cm-notif-panel" id="notifPanel" hidden>
+            <div class="cm-notif-head">
+              <strong>Thông báo</strong>
+              <button class="cm-link-btn" id="markAllReadBtn" type="button">Đánh dấu đã đọc</button>
+            </div>
+            <div class="cm-notif-list" id="notifList"></div>
+          </div>
+        </div>
+
+        <button class="user-chip" id="userChip" type="button" title="Xem hồ sơ cộng đồng của bạn">
+          <span class="user-avatar" id="userInitials" aria-hidden="true">?</span>
+          <span class="user-meta">
+            <b id="userName">Khách</b>
+            <span id="userRole">Chưa đăng nhập</span>
+          </span>
+        </button>
+
+        <a class="cm-btn cm-btn-primary cm-btn-sm" id="loginCta" href="login.html" hidden>Đăng nhập</a>
+
+        <button class="btn-logout" id="logoutBtn" type="button" title="Đăng xuất khỏi phiên hiện tại" hidden>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <path d="m16 17 5-5-5-5" />
+            <path d="M21 12H9" />
+          </svg>
+          <span>Đăng xuất</span>
+        </button>
+
+        <button class="icon-btn nav-burger" id="navBurger" type="button" aria-label="Mở menu" aria-expanded="false" aria-controls="homeNav">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="cm-main" tabindex="-1">
+    <div class="cm-shell">
+
+      <!-- CỘT TRÁI: ĐIỀU HƯỚNG & DANH MỤC -->
+      <aside class="cm-left" id="cmLeftDrawer" aria-label="Điều hướng cộng đồng">
+        <div class="cm-panel">
+          <div class="cm-panel-head">
+            <h2 class="cm-panel-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              Cộng đồng
+            </h2>
+          </div>
+          <div class="cm-nav-list" id="cmNavTabs">
+            <button class="cm-nav-item is-active" type="button" data-tab="feed">Bảng tin</button>
+            <button class="cm-nav-item" type="button" data-tab="mine">Bài viết của tôi</button>
+            <button class="cm-nav-item" type="button" data-tab="liked">Bài viết đã thích</button>
+            <button class="cm-nav-item" type="button" data-tab="saved">Bài viết đã lưu</button>
+            <button class="cm-nav-item" type="button" data-tab="groups">Nhóm cộng đồng</button>
+            <a class="cm-nav-item" href="profile.html" style="text-decoration:none;">Hồ sơ cá nhân</a>
+            <button class="cm-nav-item" type="button" data-tab="moderation" id="modNavBtn" hidden>Kiểm duyệt báo cáo</button>
+          </div>
+        </div>
+
+        <div class="cm-panel">
+          <div class="cm-panel-head">
+            <h2 class="cm-panel-title">Chủ đề lập trình</h2>
+          </div>
+          <div class="cm-cat-list" id="cmCategoryList"></div>
+        </div>
+      </aside>
+
+      <!-- CỘT GIỮA: BẢNG TIN CHÍNH -->
+      <section class="cm-center" aria-label="Bảng tin cộng đồng">
+        <div class="cm-mobile-bar">
+          <button class="cm-btn cm-btn-sm" id="toggleMobileDrawer" type="button">Danh mục & Điều hướng</button>
+          <button class="cm-btn cm-btn-primary cm-btn-sm" id="mobileComposeBtn" type="button">+ Tạo bài viết</button>
+        </div>
+
+        <div class="cm-panel cm-search-bar">
+          <div class="cm-search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input class="cm-input" id="cmSearchInput" type="search" placeholder="Tìm theo tiêu đề, nội dung, thành viên, #hashtag..." aria-label="Tìm kiếm bài viết cộng đồng" />
+            <button class="cm-search-clear" id="cmSearchClear" type="button" hidden aria-label="Xóa từ khóa">✕</button>
+          </div>
+          <button class="cm-btn cm-btn-primary" id="openComposerBtn" type="button">+ Tạo bài viết</button>
+        </div>
+
+        <div class="cm-composer-card" id="quickComposeBox">
+          <div class="cm-composer-prompt-row">
+            <span class="cm-avatar" id="composerAvatar">?</span>
+            <button class="cm-composer-trigger" id="composerTriggerBtn" type="button">Bạn muốn chia sẻ code, tài liệu hay đặt câu hỏi gì hôm nay?</button>
+          </div>
+          <div class="cm-composer-shortcuts">
+            <button class="cm-btn cm-btn-ghost cm-btn-sm" type="button" data-quick-open="code">Chèn code</button>
+            <button class="cm-btn cm-btn-ghost cm-btn-sm" type="button" data-quick-open="image">Đăng ảnh</button>
+            <button class="cm-btn cm-btn-ghost cm-btn-sm" type="button" data-quick-open="video">Đăng video</button>
+            <button class="cm-btn cm-btn-ghost cm-btn-sm" type="button" data-quick-open="file">Đính kèm tài liệu</button>
+          </div>
+        </div>
+
+        <div class="cm-banner" id="contextBanner" hidden></div>
+
+        <div class="cm-filter-bar" id="cmFilterBar">
+          <div class="cm-sort-tabs" id="cmSortTabs">
+            <button class="cm-sort-tab is-active" type="button" data-sort="newest">Mới nhất</button>
+            <button class="cm-sort-tab" type="button" data-sort="popular">Nổi bật</button>
+            <button class="cm-sort-tab" type="button" data-sort="likes">Yêu thích</button>
+            <button class="cm-sort-tab" type="button" data-sort="comments">Nhiều bình luận</button>
+            <button class="cm-sort-tab" type="button" data-filter="media">Có ảnh / video</button>
+            <button class="cm-sort-tab" type="button" data-filter="files">Có tài liệu</button>
+          </div>
+        </div>
+
+        <div class="cm-active-filters" id="cmActiveFilters" hidden></div>
+
+        <div class="cm-feed-list" id="cmFeedList"></div>
+
+        <div style="text-align:center;" id="cmLoadMoreWrap" hidden>
+          <button class="cm-btn" id="cmLoadMoreBtn" type="button">Tải thêm bài viết</button>
+        </div>
+      </section>
+
+      <!-- CỘT PHẢI: KHÁM PHÁ -->
+      <aside class="cm-right" aria-label="Khám phá cộng đồng">
+        <div class="cm-panel">
+          <div class="cm-panel-head">
+            <h2 class="cm-panel-title">Hashtag thịnh hành</h2>
+          </div>
+          <div class="cm-tag-row" id="cmTrendingTags"></div>
+        </div>
+
+        <div class="cm-panel">
+          <div class="cm-panel-head">
+            <h2 class="cm-panel-title">Bài viết nổi bật</h2>
+          </div>
+          <div class="cm-list-rows" id="cmTopPosts"></div>
+        </div>
+
+        <div class="cm-panel">
+          <div class="cm-panel-head">
+            <h2 class="cm-panel-title">Thành viên tích cực</h2>
+          </div>
+          <div class="cm-list-rows" id="cmActiveMembers"></div>
+        </div>
+
+        <div class="cm-panel">
+          <div class="cm-panel-head">
+            <h2 class="cm-panel-title">Nhóm lập trình</h2>
+            <button class="cm-link-btn" id="openCreateGroupBtn" type="button">+ Tạo nhóm</button>
+          </div>
+          <div class="cm-list-rows" id="cmGroupsWidget"></div>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- MODAL SOẠN / SỬA BÀI VIẾT -->
+  <div class="cm-modal" id="composerModal" hidden role="dialog" aria-modal="true" aria-labelledby="composerModalTitle">
+    <div class="cm-modal-box">
+      <div class="cm-modal-head">
+        <h3 id="composerModalTitle">Tạo bài viết mới</h3>
+        <button class="cm-btn cm-btn-ghost cm-btn-sm" id="closeComposerBtn" type="button" aria-label="Đóng">✕</button>
+      </div>
+      <form id="composerForm" class="cm-modal-body">
+        <input type="hidden" id="editPostId" value="" />
+        <div class="cm-field">
+          <label for="postTitleInput">Tiêu đề bài viết</label>
+          <input class="cm-input" id="postTitleInput" type="text" maxlength="180" required placeholder="Ví dụ: Hướng dẫn xử lý con trỏ và mảng động trong C++..." />
+        </div>
+
+        <div class="cm-form-grid">
+          <div class="cm-field">
+            <label for="postTypeSelect">Loại bài viết</label>
+            <select class="cm-select" id="postTypeSelect">
+              <option value="Chia sẻ kiến thức lập trình">Chia sẻ kiến thức lập trình</option>
+              <option value="Hỏi đáp và nhờ trợ giúp">Hỏi đáp và nhờ trợ giúp</option>
+              <option value="Chia sẻ bài tập và lời giải">Chia sẻ bài tập và lời giải</option>
+              <option value="Chia sẻ dự án cá nhân">Chia sẻ dự án cá nhân</option>
+              <option value="Chia sẻ tài liệu học tập">Chia sẻ tài liệu học tập</option>
+              <option value="Chia sẻ kinh nghiệm và mẹo lập trình">Chia sẻ kinh nghiệm và mẹo lập trình</option>
+              <option value="Thông báo hoặc hoạt động cộng đồng">Thông báo hoặc hoạt động cộng đồng</option>
+            </select>
+          </div>
+          <div class="cm-field">
+            <label for="postCategorySelect">Danh mục</label>
+            <select class="cm-select" id="postCategorySelect"></select>
+          </div>
+        </div>
+
+        <div class="cm-form-grid">
+          <div class="cm-field">
+            <label for="postGroupSelect">Đăng vào nhóm (tuỳ chọn)</label>
+            <select class="cm-select" id="postGroupSelect">
+              <option value="">Bảng tin công khai</option>
+            </select>
+          </div>
+          <div class="cm-field">
+            <label for="postTagsInput">Thẻ chủ đề (Tags, cách nhau bởi dấu phẩy hoặc #)</label>
+            <input class="cm-input" id="postTagsInput" type="text" placeholder="cpp, mang-dong, giai-thuat" />
+          </div>
+        </div>
+
+        <div class="cm-field">
+          <label for="postContentInput">Nội dung bài viết</label>
+          <div class="cm-toolbar" id="fmtToolbar">
+            <button type="button" data-fmt="bold" title="In đậm"><b>B</b></button>
+            <button type="button" data-fmt="italic" title="In nghiêng"><i>I</i></button>
+            <button type="button" data-fmt="bullet" title="Gạch đầu dòng">• Danh sách</button>
+            <button type="button" data-fmt="link" title="Chèn liên kết">🔗 Liên kết</button>
+          </div>
+          <textarea class="cm-textarea" id="postContentInput" rows="6" required placeholder="Chia sẻ chi tiết kiến thức, câu hỏi hoặc hướng dẫn của bạn..."></textarea>
+        </div>
+
+        <div class="cm-field">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <label for="postCodeInput">Đoạn mã minh họa (Code Snippet — tuỳ chọn)</label>
+            <select class="cm-select" id="postCodeLang" style="width:auto;padding:4px 10px;font-size:0.8rem;">
+              <option value="cpp">C++</option>
+              <option value="c">C</option>
+              <option value="python">Python</option>
+              <option value="javascript">JavaScript</option>
+              <option value="java">Java</option>
+              <option value="html">HTML</option>
+              <option value="css">CSS</option>
+              <option value="sql">SQL</option>
+            </select>
+          </div>
+          <textarea class="cm-textarea" id="postCodeInput" rows="5" style="font-family:var(--font-mono);font-size:0.83rem;" placeholder="#include <iostream>&#10;using namespace std;&#10;..."></textarea>
+        </div>
+
+        <div class="cm-dropzone" id="uploadDropzone">
+          <div style="font-size:0.85rem;color:var(--c-muted);">
+            Kéo thả ảnh, video hoặc tài liệu vào đây — hoặc chọn từ thiết bị (Ảnh ≤ 10MB, Video ≤ 30MB, Tài liệu ≤ 15MB)
+          </div>
+          <div class="cm-upload-actions">
+            <label class="cm-btn cm-btn-sm">
+              Chọn ảnh
+              <input type="file" id="imageFileInput" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden />
+            </label>
+            <label class="cm-btn cm-btn-sm">
+              Chọn video
+              <input type="file" id="videoFileInput" accept="video/mp4,video/webm,video/ogg,video/quicktime" hidden />
+            </label>
+            <label class="cm-btn cm-btn-sm">
+              Đính kèm tài liệu
+              <input type="file" id="docFileInput" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.zip,.md,.cpp,.c,.h,.hpp,.py,.js,.html,.css,.java" multiple hidden />
+            </label>
+          </div>
+          <div class="cm-preview-list" id="uploadPreviewList"></div>
+        </div>
+      </form>
+      <div class="cm-modal-foot">
+        <span id="composerUploadStatus" style="margin-right:auto;font-size:0.82rem;color:var(--c-lime);"></span>
+        <button class="cm-btn" id="cancelComposerBtn" type="button">Hủy</button>
+        <button class="cm-btn cm-btn-primary" id="submitPostBtn" type="submit" form="composerForm">Đăng bài viết</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL HỒ SƠ THÀNH VIÊN -->
+  <div class="cm-modal" id="profileModal" hidden role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="cm-modal-box">
+      <div class="cm-modal-head">
+        <h3 id="profileModalTitle">Hồ sơ thành viên</h3>
+        <button class="cm-btn cm-btn-ghost cm-btn-sm" id="closeProfileBtn" type="button">✕</button>
+      </div>
+      <div class="cm-modal-body" id="profileModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL TẠO NHÓM -->
+  <div class="cm-modal" id="groupModal" hidden role="dialog" aria-modal="true" aria-labelledby="groupModalTitle">
+    <div class="cm-modal-box is-sm">
+      <div class="cm-modal-head">
+        <h3 id="groupModalTitle">Tạo nhóm cộng đồng mới</h3>
+        <button class="cm-btn cm-btn-ghost cm-btn-sm" id="closeGroupModalBtn" type="button">✕</button>
+      </div>
+      <form id="groupForm" class="cm-modal-body">
+        <div class="cm-field">
+          <label for="groupNameInput">Tên nhóm</label>
+          <input class="cm-input" id="groupNameInput" required maxlength="80" placeholder="Ví dụ: Luyện giải thuật C++ K67" />
+        </div>
+        <div class="cm-field">
+          <label for="groupTopicInput">Chủ đề chính</label>
+          <input class="cm-input" id="groupTopicInput" required maxlength="40" value="C++" />
+        </div>
+        <div class="cm-field">
+          <label for="groupDescInput">Mô tả nhóm</label>
+          <textarea class="cm-textarea" id="groupDescInput" rows="3" required maxlength="240" placeholder="Mục tiêu và nội quy thảo luận của nhóm..."></textarea>
+        </div>
+      </form>
+      <div class="cm-modal-foot">
+        <button class="cm-btn" id="cancelGroupModalBtn" type="button">Đóng</button>
+        <button class="cm-btn cm-btn-primary" type="submit" form="groupForm">Tạo nhóm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL BÁO CÁO VI PHẠM -->
+  <div class="cm-modal" id="reportModal" hidden role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+    <div class="cm-modal-box is-sm">
+      <div class="cm-modal-head">
+        <h3 id="reportModalTitle">Báo cáo nội dung</h3>
+        <button class="cm-btn cm-btn-ghost cm-btn-sm" id="closeReportModalBtn" type="button">✕</button>
+      </div>
+      <form id="reportForm" class="cm-modal-body">
+        <input type="hidden" id="reportTargetType" value="post" />
+        <input type="hidden" id="reportTargetId" value="" />
+        <div class="cm-field">
+          <label for="reportReasonSelect">Lý do báo cáo</label>
+          <select class="cm-select" id="reportReasonSelect">
+            <option value="Spam">Spam</option>
+            <option value="Nội dung không phù hợp">Nội dung không phù hợp</option>
+            <option value="Quảng cáo không liên quan">Quảng cáo không liên quan</option>
+            <option value="Nội dung vi phạm bản quyền">Nội dung vi phạm bản quyền</option>
+            <option value="Nội dung gây hiểu lầm hoặc có dấu hiệu lừa đảo">Nội dung gây hiểu lầm hoặc có dấu hiệu lừa đảo</option>
+            <option value="Nội dung khác">Nội dung khác</option>
+          </select>
+        </div>
+        <div class="cm-field">
+          <label for="reportDetailInput">Ghi chú thêm (tuỳ chọn)</label>
+          <textarea class="cm-textarea" id="reportDetailInput" rows="3" maxlength="500" placeholder="Mô tả chi tiết lý do bạn báo cáo nội dung này..."></textarea>
+        </div>
+      </form>
+      <div class="cm-modal-foot">
+        <button class="cm-btn" id="cancelReportModalBtn" type="button">Hủy</button>
+        <button class="cm-btn cm-btn-danger" type="submit" form="reportForm">Gửi báo cáo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CHIA SẺ -->
+  <div class="cm-modal" id="shareModal" hidden role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="cm-modal-box is-sm">
+      <div class="cm-modal-head">
+        <h3 id="shareModalTitle">Chia sẻ bài viết</h3>
+        <button class="cm-btn cm-btn-ghost cm-btn-sm" id="closeShareModalBtn" type="button">✕</button>
+      </div>
+      <div class="cm-modal-body">
+        <div class="cm-field">
+          <label for="shareLinkInput">Liên kết trực tiếp đến bài viết</label>
+          <div style="display:flex;gap:8px;">
+            <input class="cm-input" id="shareLinkInput" type="text" readonly />
+            <button class="cm-btn cm-btn-primary" id="copyShareLinkBtn" type="button">Sao chép</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;" id="sharePlatformLinks"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX XEM ẢNH PHÓNG TO -->
+  <div class="cm-modal" id="lightboxModal" hidden role="dialog" aria-modal="true" aria-label="Xem ảnh phóng to">
+    <button class="cm-btn cm-btn-sm cm-lightbox-close" id="closeLightboxBtn" type="button">Đóng ✕</button>
+    <img class="cm-lightbox-img" id="lightboxImg" src="" alt="Xem trước ảnh phóng to" />
+  </div>
+
+  <div class="cm-toast" id="cmToast" hidden role="status" aria-live="polite"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/validation.js"></script>
+  <script src="assets/js/auth-service.js"></script>
+  <script src="assets/js/profile-sync.js"></script>
+  <script src="assets/js/matrix.js"></script>
+  <script src="assets/js/community.js"></script>
+</body>
+</html>
