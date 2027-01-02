@@ -6,6 +6,9 @@
   <title>Ngân hàng Bài tập · CodeSkill · CSE122</title>
   <meta name="description" content="Ngân hàng Bài tập lập trình C++ CodeSkill (CSE122) — bám sát 6 chương Nhập môn lập trình K67, có bộ test mẫu, gợi ý từng bước, lời giải C++ và theo dõi tiến độ theo tài khoản." />
   <meta name="theme-color" content="#000000" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Ngân hàng Bài tập · CodeSkill · CSE122" />
+  <meta property="og:description" content="Ngân hàng 60 bài tập lập trình C++ CodeSkill (CSE122) có bộ test mẫu, gợi ý từng bước và lời giải C++17." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A1410'/%3E%3Crect x='1' y='1' width='62' height='62' rx='13' fill='none' stroke='%23365314' stroke-width='2'/%3E%3Ctext x='32' y='43' font-family='Consolas,monospace' font-size='22' font-weight='bold' text-anchor='middle' fill='%23A3E635'%3E%26lt;/%26gt%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -98,7 +101,7 @@
 
   <main class="cs-container">
     <!-- ==================== VIEW 1: PROBLEM BANK ==================== -->
-    <section id="view-list">
+    <section id="view-list" aria-label="Danh sách ngân hàng bài tập C++">
       <div class="cs-hero">
         <div>
           <div class="cs-eyebrow">05 · NGÂN HÀNG BÀI TẬP</div>
@@ -131,7 +134,7 @@
       </div>
 
       <div class="cs-toolbar">
-        <div class="cs-filter-group" aria-label="Lọc độ khó">
+        <div class="cs-filter-group" role="group" aria-label="Lọc độ khó">
           <button type="button" class="cs-pill-btn active" data-diff="Tất cả">Tất cả độ khó</button>
           <button type="button" class="cs-pill-btn" data-diff="Dễ">Dễ</button>
           <button type="button" class="cs-pill-btn" data-diff="Trung bình">Trung bình</button>
@@ -141,7 +144,7 @@
         <input type="search" class="cs-input" id="bt-search" placeholder="Tìm bài tập, chủ đề..." aria-label="Tìm bài tập, chủ đề" />
       </div>
 
-      <div class="cs-filter-group bt-topic-filter" aria-label="Lọc chủ đề">
+      <div class="cs-filter-group bt-topic-filter" role="group" aria-label="Lọc chủ đề">
         <button type="button" class="cs-pill-btn active" data-topic="Tất cả">Mọi chủ đề</button>
         <button type="button" class="cs-pill-btn" data-topic="Nhập xuất &amp; Toán tử">Nhập xuất &amp; Toán tử</button>
         <button type="button" class="cs-pill-btn" data-topic="Rẽ nhánh">Rẽ nhánh</button>
@@ -152,11 +155,11 @@
         <button type="button" class="cs-pill-btn" data-topic="Vector">Vector</button>
       </div>
 
-      <div class="bt-grid" id="bt-grid"></div>
+      <div class="bt-grid" id="bt-grid" aria-label="Danh sách bài tập C++"></div>
     </section>
 
     <!-- ==================== VIEW 2: SPLIT WORKSPACE ==================== -->
-    <section id="view-workspace" class="hidden">
+    <section id="view-workspace" class="hidden" aria-label="Không gian làm bài tập C++">
       <div class="bt-ws-top">
         <button type="button" class="cs-btn cs-btn-sm cs-btn-ghost" id="btn-back-list">← Quay lại danh sách 60 bài</button>
         <div class="bt-ws-meta">
@@ -174,7 +177,7 @@
               <button type="button" class="cs-pill-btn active" id="btn-lang-js">C++17 (Trình chấm C++)</button>
               <button type="button" class="cs-pill-btn" id="btn-lang-py">Ghi chú C++</button>
             </div>
-            <button type="button" class="cs-btn cs-btn-sm cs-btn-ghost" id="btn-reset-code">Khôi phục mẫu</button>
+            <button type="button" class="cs-btn cs-btn-sm cs-btn-ghost" id="btn-reset-code" title="Khôi phục đoạn code khởi tạo ban đầu">Khôi phục mẫu</button>
           </div>
 
           <div class="bt-lang-note" id="ws-lang-note">
@@ -187,11 +190,11 @@
           </div>
 
           <div class="bt-editor-actions">
-            <button type="button" class="cs-btn" id="btn-run-sample">▶ Chạy code</button>
-            <button type="button" class="cs-btn cs-btn-primary" id="btn-submit">✓ Nộp bài &amp; Chấm điểm</button>
+            <button type="button" class="cs-btn" id="btn-run-sample" title="Biên dịch và chạy thử với bộ test mẫu">▶ Chạy code</button>
+            <button type="button" class="cs-btn cs-btn-primary" id="btn-submit" title="Nộp bài và chấm toàn bộ test mẫu cùng test ẩn">✓ Nộp bài &amp; Chấm điểm</button>
           </div>
 
-          <div class="bt-results" id="bt-results"></div>
+          <div class="bt-results" id="bt-results" role="status" aria-live="polite"></div>
         </div>
 
         <!-- Right (35%): Problem / Hints / Solution -->
@@ -199,13 +202,13 @@
           <div class="bt-num" id="ws-code">01 · C++</div>
           <h2 class="bt-ws-title" id="ws-title">Tên bài tập</h2>
 
-          <div class="bt-panel-tabs">
+          <div class="bt-panel-tabs" role="tablist" aria-label="Nội dung bài tập">
             <button type="button" class="bt-tab-btn active" data-ws-tab="desc">Đề bài &amp; Test mẫu</button>
             <button type="button" class="bt-tab-btn" data-ws-tab="hints">Gợi ý</button>
             <button type="button" class="bt-tab-btn" data-ws-tab="solution">Lời giải C++</button>
           </div>
 
-          <div id="ws-tab-content"></div>
+          <div id="ws-tab-content" role="tabpanel"></div>
         </div>
       </div>
     </section>
